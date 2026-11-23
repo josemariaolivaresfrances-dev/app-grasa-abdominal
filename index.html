@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Core Fit</title>
+<meta name="description" content="Entrena, registra y come con déficit para perder grasa. Gratis y sin cuenta.">
+<meta name="theme-color" content="#0b7a5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Core Fit">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#16181d;--mut:#5f6673;--ac:#0b7a5c;--ac2:#e0f2ec;--bd:#dfe3e8;--warn:#b54708;--warn2:#fef0e6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--card:#1b1e24;--tx:#eceef2;--mut:#9aa1ad;--ac:#3fc59a;--ac2:#173a2f;--bd:#2c313a;--warn:#f79009;--warn2:#3a2612}}
+:root[data-theme="dark"]{--bg:#111317;--card:#1b1e24;--tx:#eceef2;--mut:#9aa1ad;--ac:#3fc59a;--ac2:#173a2f;--bd:#2c313a;--warn:#f79009;--warn2:#3a2612}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  padding-bottom:calc(76px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
+header{padding:calc(12px + env(safe-area-inset-top)) 16px 8px;max-width:640px;margin:auto;display:flex;align-items:center;gap:12px}
+header img{width:40px;height:40px;border-radius:10px}
+h1{font-size:20px;margin:0}
+header p{margin:0;color:var(--mut);font-size:13px}
+main{max-width:640px;margin:auto;padding:0 16px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+h2{font-size:18px;margin:0 0 8px}
+.mut{color:var(--mut);font-size:14px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:12px 16px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button.sec{background:var(--ac2);color:var(--tx)}
+button:active{opacity:.8}
+input,select{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;width:100%;min-height:44px;font-size:16px}
+label{display:block;font-size:14px;color:var(--mut);margin:8px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:90px}
+.banner{background:var(--warn2);color:var(--tx);border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px}
+.banner b{color:var(--warn)}
+ul.ex{list-style:none;padding:0;margin:0}
+ul.ex>li{border-top:1px solid var(--bd)}
+ul.ex>li:first-child{border-top:0}
+.exh{display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer}
+.exh input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ac)}
+.exh svg.fig{width:56px;height:56px;flex:none;background:var(--bg);border-radius:10px}
+.exh .t{flex:1}
+.exh .chev{color:var(--mut);transition:transform .2s}
+li.open .chev{transform:rotate(90deg)}
+.done .nm{text-decoration:line-through;color:var(--mut)}
+.det{display:none;padding:0 0 12px}
+li.open .det{display:block}
+.det svg.fig{width:100%;max-width:220px;height:auto;display:block;margin:0 auto 8px;background:var(--bg);border-radius:12px}
+.sug{background:var(--ac2);border-radius:10px;padding:10px;font-size:14px;margin:8px 0}
+.sets{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;font-size:14px}
+.sets input{padding:8px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:8px 2px 6px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--ac);font-weight:600}
+.big{font-size:72px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:4px 0;line-height:1.1}
+.phase{text-align:center;font-size:22px;font-weight:600}
+.work{color:var(--warn)}.rest{color:var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:8px 6px;border-bottom:1px solid var(--bd);text-align:left}
+canvas{width:100%;height:180px}
+.res{background:var(--ac2);border-radius:12px;padding:12px;margin-top:12px}
+.del{background:none;color:var(--mut);padding:4px 8px;min-height:36px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{flex:1;min-width:40px;padding:10px 0;background:var(--bg);color:var(--tx);border:1px solid var(--bd)}
+.chips button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.ring{display:block;margin:0 auto;width:180px;height:180px}
+.tabla{width:100%;border-collapse:collapse;font-size:14px}
+.tabla th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.tabla td{vertical-align:middle}
+.tabla td:first-child{display:flex;align-items:center;gap:8px}
+.tabla svg.fig{width:40px;height:40px;flex:none;background:var(--bg);border-radius:8px}
+.tabla .num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:12px;background:var(--ac2);color:var(--tx);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.bars{display:flex;gap:6px;align-items:flex-end;height:90px;margin-top:8px}
+.bars div{flex:1;background:var(--ac);border-radius:6px 6px 0 0;min-height:2px;position:relative}
+.bars div.low{opacity:.45}
+.blab{display:flex;gap:6px;font-size:12px;color:var(--mut)}.blab span{flex:1;text-align:center}
+#descanso{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;z-index:6;max-width:616px;margin:auto;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#descanso span{flex:1}
+.det label select{margin-top:4px;color:var(--tx)}
+.hid{display:none!important}
+@media (prefers-reduced-motion:reduce){.exh .chev{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.svg" alt="">
+  <div><h1>Core Fit</h1><p>Entrena, registra y come con déficit. Gratis y sin cuenta.</p></div>
+</header>
+<main>
+
+<div class="card hid" id="instalar">
+  <h2>Instálala en tu móvil</h2>
+  <p class="mut" id="instTexto"></p>
+  <div class="row"><button id="btnInstalar" class="hid">Instalar app</button><button class="sec" id="btnInstCerrar">Ahora no</button></div>
+</div>
+
+<!-- ================= RUTINA ================= -->
+<section id="hoy" class="on">
+  <div class="banner hid" id="avisoHoy"></div>
+  <div class="card">
+    <h2>Rutina de hoy</h2>
+    <div class="row">
+      <div><label for="nivel">Nivel</label>
+      <select id="nivel"><option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select></div>
+      <div><label for="dSem">Días por semana</label>
+      <select id="dSem"><option value="3">3 días (A, B, C)</option><option value="4">4 días (A, B, C, D)</option></select></div>
+    </div>
+    <label for="dia">Día</label><select id="dia"></select>
+    <p class="mut" id="diaDesc"></p>
+    <p class="mut">Toca un ejercicio para ver cómo se hace y apuntar tus series.</p>
+    <ul class="ex" id="lista"></ul>
+    <div class="row" style="margin-top:12px"><button id="btnFin">Marcar sesión completada</button></div>
+    <p class="mut" id="racha"></p>
+  </div>
+  <div class="card">
+    <h2>Por qué este plan</h2>
+    <p class="mut" style="margin-top:0">Se basa en ejercicios compuestos (sentadilla, peso muerto, dominadas, press, remo, fondos) porque mueven mucho músculo a la vez: gastan más energía y te ayudan a mantener o ganar músculo mientras comes en déficit. Los swings, burpees e intervalos suben el gasto en poco tiempo. El core se trabaja con ejercicios exigentes (rueda, elevaciones colgado, Pallof) que fortalecen y marcan cuando baja la grasa.</p>
+    <p class="mut">Sube de versión cuando completes todas las series con buena técnica: por ejemplo, dominadas asistidas → negativas → dominadas completas. Camina 7.000–10.000 pasos al día.</p>
+  </div>
+  <div class="card">
+    <h2>Recordatorios</h2>
+    <p class="mut">Elige qué días y a qué hora entrenas. Se añaden a tu calendario como evento semanal con aviso 15 minutos antes, así te avisa aunque la app esté cerrada.</p>
+    <label>Días</label>
+    <div class="chips" id="recDias"></div>
+    <div class="row">
+      <div><label for="recHora">Hora</label><input id="recHora" type="time" value="19:00"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="btnIcs">Añadir al calendario</button></div>
+  </div>
+</section>
+
+<!-- ================= TABLAS ================= -->
+<section id="tablas">
+  <div class="card">
+    <h2>Tablas de ejercicios</h2>
+    <p class="mut" style="margin-top:0">Todas las rutinas con sus series, repeticiones y descanso. Cambia el nivel para ver la versión de cada ejercicio que te toca.</p>
+    <label for="tNivel">Nivel</label>
+    <select id="tNivel"><option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select>
+  </div>
+  <div id="tablasLista"></div>
+</section>
+
+<!-- ================= INTERVALOS ================= -->
+<section id="hiit">
+  <div class="card">
+    <h2>Temporizador de intervalos</h2>
+    <div class="chips" id="presets">
+      <button data-p="20,40,6">Fácil</button><button data-p="30,30,8">Medio</button><button data-p="40,20,10">Duro</button>
+    </div>
+    <div class="row">
+      <div><label for="tw">Trabajo (s)</label><input id="tw" type="number" inputmode="numeric" min="5" value="30"></div>
+      <div><label for="tr">Descanso (s)</label><input id="tr" type="number" inputmode="numeric" min="5" value="30"></div>
+      <div><label for="tn">Rondas</label><input id="tn" type="number" inputmode="numeric" min="1" value="8"></div>
+    </div>
+    <div class="phase" id="fase" style="margin-top:12px">Listo</div>
+    <div class="big" id="reloj">00:00</div>
+    <p class="mut" style="text-align:center" id="ronda">&nbsp;</p>
+    <div class="row"><button id="tStart">Empezar</button><button class="sec" id="tReset">Reiniciar</button></div>
+    <p class="mut">La pantalla se mantiene encendida mientras corre el temporizador. Suena un pitido y vibra en cada cambio.</p>
+  </div>
+  <div class="card mut">Ideas: bici estática, remo, sprints en cuesta, burpees o comba. Máximo 2–3 sesiones por semana.</div>
+</section>
+
+<!-- ================= PASOS ================= -->
+<section id="pasos">
+  <div class="card">
+    <h2>Pasos de hoy</h2>
+    <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="50" fill="none" stroke="var(--bd)" stroke-width="12"/>
+      <circle id="aro" cx="60" cy="60" r="50" fill="none" stroke="var(--ac)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 60 60)" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+      <text id="aroTxt" x="60" y="58" text-anchor="middle" font-size="20" font-weight="700" fill="var(--tx)">0</text>
+      <text id="aroMeta" x="60" y="76" text-anchor="middle" font-size="10" fill="var(--mut)">de 8000</text>
+    </svg>
+    <div class="chips" style="margin-top:12px">
+      <button data-add="500">+500</button><button data-add="1000">+1000</button><button data-add="2000">+2000</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div><label for="pasosHoy">Total de hoy (cópialo de Salud o Google Fit)</label><input id="pasosHoy" type="number" inputmode="numeric" min="0"></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="sec" id="btnSensor">Contar con el móvil mientras camino</button></div>
+    <p class="mut" id="sensorTxt">El contador del móvil solo funciona con la app abierta y la pantalla encendida. Para contar todo el día, usa el dato de Salud (iPhone) o Google Fit (Android).</p>
+  </div>
+  <div class="card">
+    <h2>Últimos 7 días</h2>
+    <div class="bars" id="barras"></div>
+    <div class="blab" id="barrasLab"></div>
+    <label for="pasosMeta">Objetivo diario</label>
+    <input id="pasosMeta" type="number" inputmode="numeric" min="1000" step="500" value="8000">
+    <p class="mut">Caminar más es una de las formas más fáciles de gastar calorías sin aumentar el hambre. Si ahora haces menos de 5.000, sube 1.000 cada semana.</p>
+  </div>
+</section>
+
+<!-- ================= PROGRESO ================= -->
+<section id="prog">
+  <div class="card">
+    <h2>Registrar medidas</h2>
+    <div class="row">
+      <div style="min-width:100%"><label for="fFecha">Fecha</label><input id="fFecha" type="date"></div>
+      <div><label for="fPeso">Peso (kg)</label><input id="fPeso" type="number" inputmode="decimal" step="0.1"></div>
+      <div><label for="fCint">Cintura (cm)</label><input id="fCint" type="number" inputmode="decimal" step="0.5"></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="btnGuardar">Guardar</button></div>
+    <p class="mut">Mide la cintura a la altura del ombligo, en ayunas, una vez por semana.</p>
+  </div>
+  <div class="card">
+    <h2>Evolución de la cintura</h2>
+    <canvas id="graf" width="600" height="180"></canvas>
+    <p class="mut" id="resumen"></p>
+    <table><thead><tr><th>Fecha</th><th>Peso</th><th>Cintura</th><th></th></tr></thead><tbody id="tabla"></tbody></table>
+  </div>
+  <div class="card">
+    <h2>Copia de seguridad</h2>
+    <p class="mut">Tus datos solo están en este móvil. Guarda una copia de vez en cuando por si cambias de teléfono o borras el navegador.</p>
+    <div class="row"><button class="sec" id="btnExport">Descargar copia</button><button class="sec" id="btnImport">Restaurar copia</button></div>
+    <input type="file" id="fileImport" accept="application/json,.json" class="hid">
+  </div>
+</section>
+
+<!-- ================= COMIDA ================= -->
+<section id="comida">
+  <div class="card">
+    <h2>Calorías para perder grasa</h2>
+    <div class="row">
+      <div><label for="cSexo">Sexo</label><select id="cSexo"><option value="h">Hombre</option><option value="m">Mujer</option></select></div>
+      <div><label for="cEdad">Edad</label><input id="cEdad" type="number" inputmode="numeric" value="35"></div>
+    </div>
+    <div class="row">
+      <div><label for="cAlt">Altura (cm)</label><input id="cAlt" type="number" inputmode="numeric" value="175"></div>
+      <div><label for="cPeso">Peso (kg)</label><input id="cPeso" type="number" inputmode="decimal" value="85"></div>
+    </div>
+    <label for="cAct">Actividad</label>
+    <select id="cAct">
+      <option value="1.2">Sedentario</option>
+      <option value="1.375" selected>Ligera (1–3 días de ejercicio)</option>
+      <option value="1.55">Moderada (3–5 días)</option>
+      <option value="1.725">Alta (6–7 días)</option>
+    </select>
+    <div class="row" style="margin-top:12px"><button id="btnCalc">Calcular</button></div>
+    <div class="res hid" id="cRes"></div>
+  </div>
+  <div class="card">
+    <h2>Lo que de verdad funciona</h2>
+    <ul>
+      <li><b>No existe la quema localizada.</b> Los abdominales fortalecen el core, pero la grasa de la tripa baja cuando bajas grasa en todo el cuerpo.</li>
+      <li><b>Déficit moderado:</b> 300–500 kcal por debajo de tu mantenimiento. Unos 0,5 kg a la semana es buen ritmo.</li>
+      <li><b>Proteína alta:</b> 1,6–2,2 g por kg de peso al día para conservar músculo.</li>
+      <li><b>Fuerza 3 días por semana</b> subiendo poco a poco el peso, y muchos pasos a diario.</li>
+      <li><b>Duerme 7–9 h.</b> Dormir poco aumenta el hambre.</li>
+      <li><b>Menos alcohol y bebidas azucaradas:</b> son calorías fáciles de recortar.</li>
+      <li><b>Paciencia:</b> mira la tendencia de la cintura cada 2–4 semanas, no el día a día.</li>
+    </ul>
+    <p class="mut">Esta app es orientativa y no sustituye a un médico o dietista. Consulta antes de empezar si tienes alguna condición de salud.</p>
+  </div>
+</section>
+</main>
+
+<div id="descanso" class="hid"><span id="descTxt">Descanso</span><button class="sec" id="descParar">Parar</button></div>
+<nav>
+  <button data-s="hoy" class="on"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Rutina</button>
+  <button data-s="tablas"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>Tablas</button>
+  <button data-s="hiit"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M10 2h4"/></svg>Intervalos</button>
+  <button data-s="pasos"><svg viewBox="0 0 24 24"><path d="M8 4c-2 0-3 3-3 6s1 4 3 4 3-1 3-4-1-6-3-6zM6 16h4v2a2 2 0 0 1-4 0zM16 8c2 0 3 3 3 6s-1 4-3 4-3-1-3-4 1-6 3-6zM14 20h4"/></svg>Pasos</button>
+  <button data-s="prog"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></svg>Progreso</button>
+  <button data-s="comida"><svg viewBox="0 0 24 24"><path d="M12 7c-4-3-8 0-7 5s4 9 7 8c3 1 6-3 7-8s-3-8-7-5zM12 7c0-2 1-4 3-4"/></svg>Comida</button>
+</nav>
+
+<script>
+"use strict";
+// ================= Utilidades =================
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d }catch(e){ return d } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch(e){} }
+};
+const $ = id => document.getElementById(id);
+const fechaLocal = (d = new Date()) => { const z = new Date(d.getTime() - d.getTimezoneOffset() * 6e4); return z.toISOString().slice(0, 10); };
+const HOY = () => fechaLocal();
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+function vibrar(ms){ try{ navigator.vibrate && navigator.vibrate(ms) }catch(e){} }
+function descargar(nombre, texto, tipo){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
+  a.download = nombre; document.body.append(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+try{ navigator.storage && navigator.storage.persist && navigator.storage.persist(); }catch(e){}
+
+// ================= Navegación =================
+function irA(s){
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x.dataset.s === s));
+  document.querySelectorAll('main section').forEach(x => x.classList.toggle('on', x.id === s));
+  if (s === 'prog') pintarProgreso();
+  if (s === 'pasos') pintarPasos();
+  if (s === 'tablas') pintarTablas();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => irA(b.dataset.s));
+
+// ================= Figuras animadas =================
+// Articulaciones: cabeza, hombro, cadera, rodilla1, pie1, rodilla2, pie2, codo1, mano1, codo2, mano2
+// k = fotogramas clave (se recorren en bucle), seg = segundos entre fotogramas,
+// tools = [tipo, articulación] (bar = disco de barra, db = mancuerna, kb = kettlebell, wheel = rueda, cable = polea)
+const DE_PIE = '50,14 50,25 50,52 51,72 50,94 49,72 50,94 50,38 51,51 50,38 49,51';
+const BANCO = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="5" rx="2" fill="var(--mut)" opacity=".5"/>`;
+const BARRA_ALTA = '<line x1="28" y1="8" x2="72" y2="8" stroke="var(--mut)" stroke-width="3" stroke-linecap="round"/>';
+const PARALELAS = '<line x1="38" y1="51" x2="64" y2="51" stroke="var(--mut)" stroke-width="3" stroke-linecap="round"/><line x1="62" y1="51" x2="62" y2="95" stroke="var(--mut)" stroke-width="2" opacity=".5"/>';
+const SQ_ARRIBA = '50,14 50,25 50,52 52,72 50,94 49,72 50,94 57,36 56,28 56,36 55,28';
+const SQ_ABAJO = '49,31 46,41 36,66 58,70 50,94 57,71 50,94 55,51 55,43 54,51 54,43';
+const PLANCHA_ALTA = '83,65 72,70 45,80 30,86 15,92 30,86 15,92 72,81 72,92 72,81 72,92';
+const POSES = {
+  sentadilla:  { k: [SQ_ARRIBA, SQ_ABAJO], tools: [['db', 8]] },
+  sentadillaB: { k: ['50,14 50,25 50,52 52,72 50,94 49,72 50,94 44,32 49,24 44,32 49,24',
+                     '49,31 46,41 36,66 58,70 50,94 57,71 50,94 40,48 45,40 40,48 45,40'], tools: [['bar', 1]] },
+  flexion:     { k: [PLANCHA_ALTA, '84,80 72,84 45,87 30,89 15,92 30,89 15,92 62,82 72,92 62,82 72,92'] },
+  remo:        { k: ['77,37 68,42 40,50 42,72 40,94 46,72 48,94 70,54 72,66 68,55 68,68',
+                     '77,37 68,42 40,50 42,72 40,94 46,72 48,94 70,54 72,66 54,42 61,51'], tools: [['db', 10]], extra: BANCO(62, 67, 30) },
+  remoBarra:   { k: ['72,33 64,38 40,52 46,72 48,94 45,72 48,94 64,50 64,62 64,50 64,62',
+                     '72,33 64,38 40,52 46,72 48,94 45,72 48,94 52,46 58,54 52,46 58,54'], tools: [['bar', 8]] },
+  plancha:     { k: ['82,74 72,78 45,82 30,86 15,92 30,86 15,92 72,92 84,92 72,92 84,92',
+                     '82,73 72,77 45,80 30,85 15,92 30,85 15,92 72,92 84,92 72,92 84,92'], seg: 2 },
+  deadbug:     { k: ['80,85 68,88 40,88 40,70 54,70 40,70 54,70 68,76 68,64 68,76 68,64',
+                     '80,85 68,88 40,88 40,70 54,70 24,84 8,86 68,76 68,64 80,80 93,84'] },
+  pesomuerto:  { k: [DE_PIE, '72,33 64,38 40,52 46,72 48,94 45,72 48,94 64,50 64,62 64,50 64,62'], tools: [['bar', 8]] },
+  pesomuertoC: { k: ['68,38 60,44 38,64 56,70 50,94 55,71 50,94 59,57 59,72 59,57 59,72', DE_PIE], tools: [['bar', 8]] },
+  pressHombro: { k: ['50,14 50,25 50,52 51,72 50,94 49,72 50,94 57,31 55,21 56,31 54,21',
+                     '50,14 50,25 50,52 51,72 50,94 49,72 50,94 53,13 51,3 52,13 50,3'], tools: [['db', 8], ['db', 10]] },
+  pressMilitar:{ k: ['50,14 50,25 50,52 51,72 50,94 49,72 50,94 57,31 55,22 57,31 55,22',
+                     '50,14 50,25 50,52 51,72 50,94 49,72 50,94 52,13 51,3 52,13 51,3'], tools: [['bar', 8]] },
+  jalon:       { k: ['46,26 46,36 44,64 64,64 64,90 62,64 62,90 50,22 52,9 50,22 52,9',
+                     '47,26 46,36 44,64 64,64 64,90 62,64 62,90 40,45 54,31 40,45 54,31'], tools: [['bar', 8]], extra: BANCO(34, 66, 32) },
+  dominada:    { k: ['53,20 50,28 50,56 52,74 44,86 52,74 44,86 50,18 50,8 50,18 50,8',
+                     '54,5 50,16 50,44 52,62 44,74 52,62 44,74 43,22 50,8 43,22 50,8'], extra: BARRA_ALTA, seg: 1.4 },
+  zancada:     { k: [DE_PIE, '48,28 48,39 48,66 62,72 62,94 40,90 28,94 48,51 48,63 48,51 48,63'], tools: [['db', 8], ['db', 10]] },
+  planchaLat:  { k: ['80,62 72,70 45,80 30,86 15,92 30,86 15,92 72,92 84,92 62,72 50,77',
+                     '80,58 72,66 45,74 30,83 15,92 30,83 15,92 72,92 84,92 72,54 72,42'] },
+  hipthrust:   { k: ['17,62 25,66 40,84 62,72 70,94 62,72 70,94 32,76 40,82 32,76 40,82',
+                     '17,62 25,66 45,64 66,64 70,94 66,64 70,94 34,58 44,62 34,58 44,62'], extra: BANCO(6, 70, 22) },
+  pressBanca:  { k: ['72,70 62,74 35,74 18,76 16,94 18,76 16,94 62,62 62,50 62,62 62,50',
+                     '72,70 62,74 35,74 18,76 16,94 18,76 16,94 54,80 62,67 54,80 62,67'], tools: [['bar', 8]], extra: BANCO(26, 78, 46) },
+  fondos:      { k: ['53,16 50,26 48,54 52,72 42,80 52,72 42,80 50,38 50,50 50,38 50,50',
+                     '56,30 52,40 46,66 50,84 40,90 50,84 40,90 39,43 50,50 39,43 50,50'], extra: PARALELAS },
+  fondosBanco: { k: ['34,32 32,42 36,66 58,72 78,92 58,72 78,92 31,53 30,64 31,53 30,64',
+                     '36,46 34,56 38,80 60,82 80,92 60,82 80,92 24,56 30,64 24,56 30,64'], extra: BANCO(10, 66, 24) },
+  rueda:       { k: ['64,54 58,62 42,70 44,92 24,92 44,92 24,92 59,76 60,90 59,76 60,90',
+                     '86,68 78,72 54,76 44,92 24,92 44,92 24,92 86,82 93,90 86,82 93,90'], tools: [['wheel', 8]], seg: 1.6 },
+  pallof:      { k: ['50,14 50,25 50,52 51,72 50,94 49,72 50,94 54,40 58,34 54,40 58,34',
+                     '50,14 50,25 50,52 51,72 50,94 49,72 50,94 64,34 76,34 64,34 76,34'], tools: [['cable', 8]] },
+  rodillasColg:{ k: ['53,20 50,26 50,54 50,72 50,90 50,72 50,90 50,17 50,8 50,17 50,8',
+                     '53,20 50,26 48,54 66,48 64,68 66,48 64,68 50,17 50,8 50,17 50,8'], extra: BARRA_ALTA },
+  piernasColg: { k: ['53,20 50,26 50,54 50,72 50,90 50,72 50,90 50,17 50,8 50,17 50,8',
+                     '53,20 50,26 47,54 65,52 83,50 65,52 83,50 50,17 50,8 50,17 50,8'], extra: BARRA_ALTA, seg: 1.5 },
+  piernas:     { k: ['88,86 78,88 50,88 34,88 18,88 34,88 18,88 68,90 58,90 68,90 58,90',
+                     '88,86 78,88 50,88 50,72 50,56 50,72 50,56 68,90 58,90 68,90 58,90'] },
+  swing:       { k: ['68,35 60,40 38,54 46,72 48,94 45,72 48,94 56,54 50,66 56,54 50,66',
+                     '50,14 50,25 50,52 51,72 50,94 49,72 50,94 62,28 74,28 62,28 74,28'], tools: [['kb', 8]], seg: 0.7 },
+  burpee:      { k: [DE_PIE,
+                     '62,46 56,52 44,70 60,74 50,94 60,74 50,94 60,72 62,92 60,72 62,92',
+                     '72,66 62,70 36,80 22,86 8,92 22,86 8,92 62,81 62,92 62,81 62,92',
+                     '62,46 56,52 44,70 60,74 50,94 60,74 50,94 60,72 62,92 60,72 62,92',
+                     '50,6 50,17 50,44 51,64 50,86 49,64 50,86 52,8 52,0 52,8 52,0'], seg: 0.45 },
+  escalador:   { k: ['83,65 72,70 45,80 60,82 48,92 30,86 15,92 72,81 72,92 72,81 72,92',
+                     '83,65 72,70 45,80 30,86 15,92 60,82 48,92 72,81 72,92 72,81 72,92'], seg: 0.3 },
+  pressInclinado:{ k: ['62,46 56,54 36,76 18,72 16,94 18,72 16,94 58,42 60,30 58,42 60,30',
+                     '62,46 56,54 36,76 18,72 16,94 18,72 16,94 46,60 56,50 46,60 56,50'], tools: [['db', 8], ['db', 10]],
+                 extra: '<line x1="28" y1="84" x2="60" y2="52" stroke="var(--mut)" stroke-width="5" stroke-linecap="round" opacity=".5"/><line x1="34" y1="80" x2="34" y2="95" stroke="var(--mut)" stroke-width="3" opacity=".5"/>' },
+  cruce:       { k: ['56,15 54,26 48,52 54,72 58,94 44,72 40,94 44,28 34,22 44,28 34,22',
+                     '56,15 54,26 48,52 54,72 58,94 44,72 40,94 64,36 70,46 64,36 70,46'], tools: [['cable', 8, 4, 4]] },
+  flexionDecl: { k: ['80,68 70,70 43,72 28,72 14,71 28,72 14,71 70,81 70,92 70,81 70,92',
+                     '81,84 70,84 44,79 29,75 14,71 29,75 14,71 60,83 70,92 60,83 70,92'], extra: BANCO(2, 73, 24) },
+  granjero:    { k: ['51,14 50,25 50,52 55,72 58,94 47,73 41,94 50,38 50,52 50,38 50,52',
+                     '51,14 50,25 50,52 47,73 41,94 55,72 58,94 50,38 50,52 50,38 50,52'], tools: [['db', 8], ['db', 10]], seg: 0.6 },
+  correr:      { k: ['55,14 52,25 48,52 60,66 54,84 44,74 34,90 58,36 64,30 44,38 40,46',
+                     '55,14 52,25 48,52 44,74 34,90 60,66 54,84 44,38 40,46 58,36 64,30'], seg: 0.35 }
+};
+for (const k in POSES){
+  const p = POSES[k];
+  p.K = p.k.map(s => s.trim().split(/\s+/).map(q => q.split(',').map(Number)));
+  p.seg = p.seg || 1.2; p.tools = p.tools || [];
+}
+const SEG = [[1,2],[2,3],[3,4],[1,7],[7,8]], SEG2 = [[2,5],[5,6],[1,9],[9,10]];
+const figuras = [];
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function crearFigura(clave){
+  const p = POSES[clave], NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'fig'); svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<line x1="2" y1="95" x2="98" y2="95" stroke="var(--bd)" stroke-width="2"/>' + (p.extra || '');
+  const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const a in attrs) e.setAttribute(a, attrs[a]); svg.append(e); return e; };
+  const cables = p.tools.filter(t => t[0] === 'cable').map(([, j, x, y]) => [j, mk('line', { x1: x ?? 2, y1: y ?? 34, stroke: 'var(--mut)', 'stroke-width': 1.5 })]);
+  const atras = SEG2.map(() => mk('line', { stroke: 'var(--mut)', 'stroke-width': 4, 'stroke-linecap': 'round' }));
+  const delante = SEG.map(() => mk('line', { stroke: 'var(--ac)', 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+  const cuello = mk('line', { stroke: 'var(--ac)', 'stroke-width': 4.5, 'stroke-linecap': 'round' });
+  const cabeza = mk('circle', { r: 6, fill: 'var(--ac)' });
+  const tools = p.tools.filter(t => t[0] !== 'cable').map(([t, j]) => {
+    if (t === 'bar') return [j, 'c', mk('circle', { r: 7, fill: 'none', stroke: 'var(--tx)', 'stroke-width': 2.5 })];
+    if (t === 'wheel') return [j, 'c', mk('circle', { r: 5, fill: 'none', stroke: 'var(--tx)', 'stroke-width': 3 })];
+    if (t === 'kb') return [j, 'kb', mk('circle', { r: 4.5, fill: 'var(--tx)' })];
+    return [j, 'r', mk('rect', { width: 9, height: 5, rx: 2, fill: 'var(--tx)' })];
+  });
+  const f = { svg, p, dibujar(fase){
+    const n = p.K.length, i = Math.floor(fase) % n, t = (1 - Math.cos(Math.PI * (fase % 1))) / 2;
+    const A = p.K[i], B = p.K[(i + 1) % n];
+    const J = A.map((a, q) => [a[0] + (B[q][0] - a[0]) * t, a[1] + (B[q][1] - a[1]) * t]);
+    const set = (l, [a, b]) => { l.setAttribute('x1', J[a][0]); l.setAttribute('y1', J[a][1]); l.setAttribute('x2', J[b][0]); l.setAttribute('y2', J[b][1]); };
+    SEG2.forEach((s, q) => set(atras[q], s)); SEG.forEach((s, q) => set(delante[q], s));
+    set(cuello, [0, 1]); cabeza.setAttribute('cx', J[0][0]); cabeza.setAttribute('cy', J[0][1]);
+    cables.forEach(([j, el]) => { el.setAttribute('x2', J[j][0]); el.setAttribute('y2', J[j][1]); });
+    tools.forEach(([j, forma, el]) => {
+      if (forma === 'c'){ el.setAttribute('cx', J[j][0]); el.setAttribute('cy', J[j][1]); }
+      else if (forma === 'kb'){ el.setAttribute('cx', J[j][0]); el.setAttribute('cy', J[j][1] + 4); }
+      else { el.setAttribute('x', J[j][0] - 4.5); el.setAttribute('y', J[j][1] - 2.5); }
+    });
+  }};
+  f.dibujar(reducir ? 1 : 0); figuras.push(f); return svg;
+}
+function animar(ts){
+  for (let i = figuras.length - 1; i >= 0; i--){
+    const f = figuras[i];
+    if (!f.svg.isConnected){ figuras.splice(i, 1); continue; }
+    if (reducir || !f.svg.getClientRects().length) continue;
+    f.dibujar(ts / 1000 / f.p.seg);
+  }
+  requestAnimationFrame(animar);
+}
+requestAnimationFrame(animar);
+
+// ================= Ejercicios y rutinas =================
+// tipo: kg = con carga, reps = peso corporal, seg = tiempo, hiit = temporizador
+const EJ = {
+  sentadilla:   { n: 'Sentadilla goblet', tipo: 'kg', fig: 'sentadilla', tip: 'Mancuerna o kettlebell pegada al pecho, pies a la anchura de los hombros. Baja con la espalda recta hasta que los muslos queden paralelos al suelo y sube empujando con los talones.' },
+  sentadillaB:  { n: 'Sentadilla con barra', tipo: 'kg', fig: 'sentadillaB', tip: 'Barra apoyada en la parte alta de la espalda, no en el cuello. Coge aire, aprieta el abdomen y baja hasta romper el paralelo con las rodillas siguiendo la dirección de los pies.' },
+  dominadaAsist:{ n: 'Dominadas asistidas', tipo: 'reps', fig: 'dominada', tip: 'En la máquina de asistencia o con una banda elástica bajo las rodillas. Sube hasta que la barbilla pase la barra y baja del todo. Cada semana usa un poco menos de ayuda.' },
+  dominadaNeg:  { n: 'Dominadas negativas', tipo: 'reps', fig: 'dominada', tip: 'Sube de un salto o con un banco hasta tener la barbilla sobre la barra y baja muy despacio, en 4 o 5 segundos, hasta estirar los brazos.' },
+  dominada:     { n: 'Dominadas', tipo: 'reps', fig: 'dominada', tip: 'Agarre algo más ancho que los hombros. Baja los hombros, aprieta el abdomen y sube hasta pasar la barbilla. Sin balancearte. Si haces más de 10, añade peso con un cinturón.' },
+  remo:         { n: 'Remo con mancuerna', tipo: 'kg', fig: 'remo', tip: 'Apoya una mano y una rodilla en el banco. Lleva la mancuerna hacia la cadera, no hacia el hombro, sin girar el tronco. Las series son por brazo.' },
+  remoBarra:    { n: 'Remo con barra', tipo: 'kg', fig: 'remoBarra', tip: 'Inclínate unos 45° con la espalda recta y rodillas un poco flexionadas. Lleva la barra hacia el ombligo juntando los omóplatos, sin dar tirones.' },
+  zancada:      { n: 'Zancadas caminando', tipo: 'kg', fig: 'zancada', tip: 'Una mancuerna en cada mano. Da un paso largo y baja hasta que la rodilla de atrás casi toque el suelo. Tronco recto. Las repeticiones son por pierna.' },
+  piernas:      { n: 'Elevaciones de piernas tumbado', tipo: 'reps', fig: 'piernas', tip: 'Tumbado con las manos junto al cuerpo. Sube las piernas rectas hasta la vertical y bájalas despacio sin que la zona lumbar se despegue del suelo.' },
+  rodillasColg: { n: 'Elevaciones de rodillas colgado', tipo: 'reps', fig: 'rodillasColg', tip: 'Colgado de la barra, sin balanceo. Sube las rodillas al pecho redondeando un poco la pelvis y baja controlando.' },
+  piernasColg:  { n: 'Elevaciones de piernas colgado', tipo: 'reps', fig: 'piernasColg', tip: 'Colgado de la barra, sube las piernas rectas al menos hasta la horizontal. Baja despacio para no balancearte. Es uno de los ejercicios de core más exigentes.' },
+  swing:        { n: 'Kettlebell swing', tipo: 'kg', fig: 'swing', tip: 'Lleva la cadera atrás como en un peso muerto y lanza la kettlebell con un golpe de cadera y glúteos, no con los brazos. Sube hasta la altura del pecho. Quema mucho en poco tiempo.' },
+  pesomuertoRumDb:{ n: 'Peso muerto rumano con mancuernas', tipo: 'kg', fig: 'pesomuerto', tip: 'Rodillas un poco flexionadas. Lleva la cadera hacia atrás con las mancuernas pegadas a las piernas hasta notar los isquios. Espalda siempre recta.' },
+  pesomuerto:   { n: 'Peso muerto rumano con barra', tipo: 'kg', fig: 'pesomuerto', tip: 'Empieza de pie con la barra. Lleva la cadera hacia atrás con la barra rozando las piernas hasta media tibia y vuelve apretando glúteos. Espalda neutra.' },
+  pesomuertoC:  { n: 'Peso muerto', tipo: 'kg', fig: 'pesomuertoC', tip: 'Barra sobre la mitad del pie. Coge la barra, pecho alto, espalda recta y empuja el suelo con las piernas hasta quedar de pie. Baja la barra igual. Es el ejercicio que más músculo mueve.' },
+  flexion:      { n: 'Flexiones', tipo: 'reps', fig: 'flexion', tip: 'Manos bajo los hombros y cuerpo en línea recta. Baja el pecho casi hasta el suelo con los codos a unos 45°. Si no puedes, apoya las rodillas o las manos en un banco.' },
+  pressBanca:   { n: 'Press de banca', tipo: 'kg', fig: 'pressBanca', tip: 'Pies firmes en el suelo y omóplatos juntos. Baja la barra al pecho controlando y empuja hacia arriba. Usa los seguros o pide que te ayuden con pesos altos.' },
+  fondosBanco:  { n: 'Fondos en banco', tipo: 'reps', fig: 'fondosBanco', tip: 'Manos en el borde del banco detrás de ti y piernas estiradas. Baja doblando los codos hacia atrás hasta unos 90° y sube.' },
+  fondosAsist:  { n: 'Fondos asistidos', tipo: 'reps', fig: 'fondos', tip: 'En la máquina de asistencia o con banda. Inclínate un poco adelante, baja hasta que los hombros queden a la altura de los codos y sube estirando los brazos.' },
+  fondos:       { n: 'Fondos en paralelas', tipo: 'reps', fig: 'fondos', tip: 'Brazos estirados sobre las paralelas. Baja hasta que los hombros queden a la altura de los codos y sube. Si haces más de 12, añade peso.' },
+  pressHombro:  { n: 'Press de hombros con mancuernas', tipo: 'kg', fig: 'pressHombro', tip: 'De pie y con el abdomen firme. Empuja las mancuernas desde los hombros hasta estirar los brazos sin arquear la espalda.' },
+  pressMilitar: { n: 'Press militar con barra', tipo: 'kg', fig: 'pressMilitar', tip: 'De pie, barra a la altura de las clavículas. Aprieta glúteos y abdomen y empuja la barra en línea recta por encima de la cabeza.' },
+  plancha:      { n: 'Plancha frontal', tipo: 'seg', fig: 'plancha', tip: 'Antebrazos en el suelo y cuerpo recto de la cabeza a los talones. Aprieta glúteos y abdomen; que la cadera no caiga.' },
+  ruedaRod:     { n: 'Rueda abdominal', tipo: 'reps', fig: 'rueda', tip: 'De rodillas, rueda hacia delante con el abdomen apretado hasta donde puedas sin arquear la zona lumbar, y vuelve tirando con el abdomen. Empieza con recorridos cortos.' },
+  pallof:       { n: 'Press Pallof en polea', tipo: 'kg', fig: 'pallof', tip: 'De lado a la polea, agarre a la altura del pecho. Estira los brazos al frente sin dejar que el tronco gire. Trabaja el core contra la rotación. Las series son por lado.' },
+  hipthrust:    { n: 'Hip thrust', tipo: 'kg', fig: 'hipthrust', tip: 'Espalda alta apoyada en el banco y barra sobre la cadera con protector. Sube la cadera apretando glúteos hasta quedar en línea con las rodillas.' },
+  jalon:        { n: 'Jalón al pecho', tipo: 'kg', fig: 'jalon', tip: 'Agarre algo más ancho que los hombros. Lleva la barra a la parte alta del pecho bajando los codos, sin balancearte.' },
+  granjero:     { n: 'Paseo del granjero', tipo: 'kg', fig: 'granjero', tip: 'Una mancuerna pesada en cada mano. Camina erguido, hombros atrás y abdomen firme, con pasos cortos.' },
+  deadbug:      { n: 'Dead bug', tipo: 'reps', fig: 'deadbug', tip: 'Boca arriba, brazos al techo y rodillas a 90°. Estira un brazo y la pierna contraria sin despegar la zona lumbar del suelo.' },
+  planchaLat:   { n: 'Plancha lateral', tipo: 'seg', fig: 'planchaLat', tip: 'Apoya el antebrazo bajo el hombro y eleva la cadera hasta que el cuerpo quede recto. El tiempo es por cada lado.' },
+  burpee:       { n: 'Burpees', tipo: 'reps', fig: 'burpee', tip: 'Agáchate, apoya las manos, salta atrás a plancha, vuelve a la sentadilla y salta. Si es tu primera vez, da los pasos atrás caminando en vez de saltar.' },
+  escalador:    { n: 'Escaladores', tipo: 'seg', fig: 'escalador', tip: 'En plancha alta, lleva las rodillas al pecho alternando rápido, con la cadera baja y el abdomen firme.' },
+  pressInclinado:{ n: 'Press inclinado con mancuernas', tipo: 'kg', fig: 'pressInclinado', tip: 'Banco a 30–45°. Baja las mancuernas a los lados del pecho alto con los codos algo por debajo de los hombros y empuja hasta arriba juntándolas. Trabaja la parte alta del pecho.' },
+  cruce:        { n: 'Cruce de poleas', tipo: 'kg', fig: 'cruce', tip: 'Poleas altas, un pie adelante y el tronco un poco inclinado. Con los codos ligeramente flexionados, junta las manos delante y abajo apretando el pecho. Vuelve despacio notando el estiramiento.' },
+  fondosPecho:  { n: 'Fondos para pecho', tipo: 'reps', fig: 'fondos', tip: 'En paralelas, inclina el tronco hacia delante y abre un poco los codos: así el trabajo va más al pecho. Baja hasta notar el estiramiento y sube. Usa la máquina asistida si aún no llegas.' },
+  flexionDecl:  { n: 'Flexiones declinadas', tipo: 'reps', fig: 'flexionDecl', tip: 'Pies en un banco y manos en el suelo. Cuerpo recto y baja el pecho hasta casi tocar el suelo. Trabaja la parte alta del pecho y los hombros.' },
+  intervalos:   { n: 'Intervalos', tipo: 'hiit', fig: 'correr', tip: 'En bici, remo, comba o sprints. Pulsa el botón para abrir el temporizador con la configuración de tu nivel.' }
+};
+// Cada ejercicio: [variante por nivel (principiante, intermedio, avanzado)], [objetivo por nivel], descanso en segundos
+const RUTINAS = [
+  { nombre: 'Día A · Piernas y tirón', desc: 'Sentadilla, dominadas y remo: los grandes músculos de piernas y espalda. Acaba con swings.', ej: [
+    [['sentadilla','sentadillaB','sentadillaB'], ['3x10','4x8','5x5'], 120],
+    [['dominadaAsist','dominadaNeg','dominada'], ['3x8','4x5','4x8'], 120],
+    [['remo','remoBarra','remoBarra'], ['3x10','4x10','4x8'], 90],
+    [['zancada','zancada','zancada'], ['2x10','3x10','3x12'], 90],
+    [['piernas','rodillasColg','piernasColg'], ['3x10','3x10','3x10'], 60],
+    [['swing','swing','swing'], ['3x15','4x15','5x20'], 45] ]},
+  { nombre: 'Día B · Empuje y bisagra', desc: 'Peso muerto, press y fondos, con core antiextensión y antirrotación.', ej: [
+    [['pesomuertoRumDb','pesomuerto','pesomuertoC'], ['3x10','4x8','5x5'], 120],
+    [['flexion','pressBanca','pressBanca'], ['3x8','4x8','5x5'], 120],
+    [['fondosBanco','fondosAsist','fondos'], ['3x10','3x8','4x10'], 90],
+    [['pressHombro','pressMilitar','pressMilitar'], ['3x10','4x8','4x6'], 90],
+    [['plancha','ruedaRod','ruedaRod'], ['3x30 s','3x8','3x12'], 60],
+    [['pallof','pallof','pallof'], ['2x10','3x10','3x12'], 45] ]},
+  { nombre: 'Día C · Cuerpo completo + intervalos', desc: 'Glúteos, espalda y agarre, y después intervalos.', ej: [
+    [['hipthrust','hipthrust','hipthrust'], ['3x12','4x10','4x8'], 90],
+    [['jalon','jalon','dominada'], ['3x10','4x10','3x8'], 90],
+    [['granjero','granjero','granjero'], ['3x30 m','4x40 m','4x50 m'], 90],
+    [['deadbug','planchaLat','planchaLat'], ['3x8','3x30 s','3x45 s'], 45],
+    [['intervalos','intervalos','intervalos'], ['6 rondas 20/40 s','8 rondas 30/30 s','10 rondas 40/20 s'], 0] ]},
+  { nombre: 'Día D · Metabólico (circuito)', desc: 'Opcional, para el 4.º día. Haz los ejercicios seguidos con el descanso indicado y repite el circuito.', ej: [
+    [['burpee','burpee','burpee'], ['3x8','4x10','5x12'], 30],
+    [['swing','swing','swing'], ['3x15','4x20','5x20'], 30],
+    [['sentadilla','sentadilla','sentadilla'], ['3x12','4x15','4x15'], 30],
+    [['escalador','escalador','escalador'], ['3x20 s','3x30 s','4x40 s'], 30],
+    [['piernas','rodillasColg','piernasColg'], ['3x10','3x12','3x12'], 60] ]},
+  { nombre: 'Quema de grasa abdominal', extra: true, desc: 'Circuito: un ejercicio detrás de otro con poco descanso, y al final intervalos. Gasta mucho en poco tiempo y trabaja el core a fondo. Úsalo en lugar del Día D o en días sueltos.', ej: [
+    [['swing','swing','swing'], ['3x15','4x20','5x20'], 30],
+    [['sentadilla','sentadilla','sentadilla'], ['3x12','4x15','4x15'], 30],
+    [['burpee','burpee','burpee'], ['3x8','4x10','5x12'], 30],
+    [['escalador','escalador','escalador'], ['3x20 s','3x30 s','4x40 s'], 30],
+    [['plancha','ruedaRod','ruedaRod'], ['3x30 s','3x10','4x12'], 45],
+    [['piernas','rodillasColg','piernasColg'], ['3x10','3x12','4x12'], 45],
+    [['pallof','pallof','pallof'], ['2x10','3x12','3x12'], 30],
+    [['intervalos','intervalos','intervalos'], ['6 rondas 20/40 s','8 rondas 30/30 s','10 rondas 40/20 s'], 0] ]},
+  { nombre: 'Fuerza cuerpo completo', extra: true, desc: 'Los cinco básicos con cargas altas y pocas repeticiones, para ganar fuerza en todo el cuerpo. Descansa bien entre series.', ej: [
+    [['sentadilla','sentadillaB','sentadillaB'], ['3x10','4x6','5x5'], 180],
+    [['flexion','pressBanca','pressBanca'], ['3x10','4x6','5x5'], 180],
+    [['pesomuertoRumDb','pesomuertoC','pesomuertoC'], ['3x10','3x5','5x3'], 180],
+    [['dominadaAsist','dominadaNeg','dominada'], ['3x8','4x5','5x5'], 120],
+    [['pressHombro','pressMilitar','pressMilitar'], ['3x10','4x6','5x5'], 120],
+    [['remo','remoBarra','remoBarra'], ['3x10','4x8','4x6'], 120],
+    [['granjero','granjero','granjero'], ['3x30 m','3x40 m','4x40 m'], 90] ]},
+  { nombre: 'Rutina especial de pectorales', extra: true, desc: 'Pecho completo: parte media, alta e interna. Hazla una vez por semana en lugar del Día B, o como día extra si descansas el pecho al menos 48 h.', ej: [
+    [['flexion','pressBanca','pressBanca'], ['3x10','4x8','5x5'], 120],
+    [['pressInclinado','pressInclinado','pressInclinado'], ['3x10','4x10','4x8'], 90],
+    [['fondosBanco','fondosPecho','fondosPecho'], ['3x10','3x8','4x10'], 90],
+    [['cruce','cruce','cruce'], ['3x12','3x12','4x12'], 60],
+    [['flexion','flexionDecl','flexionDecl'], ['2x8','3x12','3x15'], 60] ]}
+];
+const PLAN = RUTINAS.filter(r => !r.extra).length;
+const PRESET_HIIT = [[20,40,6],[30,30,8],[40,20,10]];
+
+const st = Object.assign({ nivel: 0, dia: 0, hechos: {}, sesiones: [], logs: {}, variante: {} }, store.get('cf_estado', {}));
+st.variante = st.variante || {};
+if (st.dia >= RUTINAS.length) st.dia = 0;
+st.diasSemana = st.diasSemana || 3;
+const guardarSt = () => store.set('cf_estado', st);
+$('dSem').value = st.diasSemana;
+$('dSem').onchange = () => { st.diasSemana = +$('dSem').value; guardarSt(); };
+{
+  const g1 = document.createElement('optgroup'); g1.label = 'Plan semanal';
+  const g2 = document.createElement('optgroup'); g2.label = 'Rutinas especiales';
+  RUTINAS.forEach((r, i) => (r.extra ? g2 : g1).append(new Option(r.nombre, i)));
+  $('dia').append(g1, g2);
+}
+$('nivel').value = st.nivel; $('dia').value = st.dia; $('tNivel').value = st.nivel;
+
+function objetivo(txt){
+  const m = /^(\d+)x(\d+)\s*(s|m)?/.exec(txt);
+  if (!m) return null;
+  return { series: +m[1], val: +m[2], unidad: m[3] === 's' ? 's' : m[3] === 'm' ? 'm' : 'reps' };
+}
+// Sugerencia de progresión según la última sesión
+function sugerencia(id, obj, siguiente){
+  const e = EJ[id], hist = st.logs[id] || [], ult = hist[hist.length - 1];
+  const u = obj.unidad === 's' ? 'segundos' : obj.unidad === 'm' ? 'metros' : 'repeticiones';
+  const pasar = siguiente ? ' Cuando te resulte fácil, pasa a <b>' + esc(EJ[siguiente].n.toLowerCase()) + '</b>.' : '';
+  if (!ult) return { txt: (e.tipo === 'kg' ? 'Primera vez: elige un peso con el que te sobren 2 o 3 repeticiones al final de cada serie.' : 'Primera vez: haz lo que puedas con buena técnica.'), kg: '', val: obj.val };
+  const resumen = 'Última vez (' + ult.f + '): ' + ult.sets.map(s => (s.kg ? s.kg + ' kg × ' : '') + s.r).join(', ') + '.';
+  const todas = ult.sets.length >= obj.series && ult.sets.every(s => s.r >= obj.val);
+  const kgUlt = Math.max(0, ...ult.sets.map(s => s.kg || 0));
+  if (e.tipo === 'kg'){
+    if (todas && kgUlt){
+      const sube = kgUlt < 20 ? 1 : 2.5;
+      return { txt: resumen + ' Completaste todo: <b>sube a ' + (kgUlt + sube) + ' kg</b>.' + pasar, kg: kgUlt + sube, val: obj.val };
+    }
+    if (todas) return { txt: resumen + ' Completaste todo: añade algo de peso.' + pasar, kg: '', val: obj.val };
+    return { txt: resumen + ' <b>Mantén ' + (kgUlt ? kgUlt + ' kg' : 'el peso') + '</b> hasta completar todas las ' + u + '.', kg: kgUlt || '', val: obj.val };
+  }
+  if (todas){
+    const extra = obj.unidad === 's' ? 5 : 2;
+    return { txt: resumen + ' Completaste todo: <b>intenta ' + (obj.val + extra) + ' ' + u + '</b>.' + pasar, kg: '', val: obj.val + extra };
+  }
+  return { txt: resumen + ' Repite el objetivo hasta completarlo.', kg: '', val: obj.val };
+}
+
+// ----- Descanso entre series -----
+let descTim = null, descFin = 0;
+function iniciarDescanso(seg){
+  clearInterval(descTim); descFin = Date.now() + seg * 1000;
+  const bar = $('descanso'); bar.classList.remove('hid');
+  const pinta = () => {
+    const r = Math.ceil((descFin - Date.now()) / 1000);
+    if (r <= 0){ clearInterval(descTim); descTim = null; $('descTxt').textContent = '¡A por la siguiente serie!'; pitido(880, 0.4); vibrar([200, 100, 200]); setTimeout(() => { if (!descTim) bar.classList.add('hid'); }, 4000); return; }
+    $('descTxt').textContent = 'Descanso: ' + fmt(r);
+  };
+  pinta(); descTim = setInterval(pinta, 250);
+}
+$('descParar').onclick = () => { clearInterval(descTim); descTim = null; $('descanso').classList.add('hid'); };
+
+let abierto = null;
+function pintarRutina(){
+  const r = RUTINAS[st.dia];
+  $('diaDesc').textContent = r.desc;
+  const key = 'd' + st.dia;
+  const hechos = st.hechos[key] || [];
+  const ul = $('lista'); ul.innerHTML = '';
+  r.ej.forEach(([vars, objs, desc], i) => {
+    const slot = st.dia + '-' + i;
+    const nv = st.variante[slot] != null ? st.variante[slot] : st.nivel;
+    const id = vars[nv], e = EJ[id], reps = objs[nv], obj = objetivo(reps);
+    const unicas = vars.filter((v, q) => vars.indexOf(v) === q);
+    const siguiente = unicas[unicas.indexOf(id) + 1];
+    const li = document.createElement('li'); if (abierto === i) li.classList.add('open');
+    const head = document.createElement('div'); head.className = 'exh';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = hechos.includes(i); cb.setAttribute('aria-label', 'Hecho: ' + e.n);
+    const t = document.createElement('div'); t.className = 't';
+    t.innerHTML = '<div class="nm">' + esc(e.n) + '</div><div class="mut">' + esc(reps) + (desc ? ' · descanso ' + (desc % 60 === 0 ? (desc / 60) + ' min' : desc + ' s') : '') + '</div>';
+    if (cb.checked) head.classList.add('done');
+    const chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '›';
+    const marcar = v => {
+      const h = new Set(st.hechos[key] || []); v ? h.add(i) : h.delete(i);
+      st.hechos[key] = [...h]; guardarSt(); head.classList.toggle('done', v); cb.checked = v;
+    };
+    cb.onclick = ev => ev.stopPropagation();
+    cb.onchange = () => { marcar(cb.checked); if (cb.checked) vibrar(30); };
+    head.append(cb, crearFigura(e.fig), t, chev);
+    head.onclick = () => { li.classList.toggle('open'); abierto = li.classList.contains('open') ? i : null; };
+
+    const det = document.createElement('div'); det.className = 'det';
+    det.append(crearFigura(e.fig));
+    if (unicas.length > 1){
+      const lab = document.createElement('label'); lab.textContent = 'Versión (de más fácil a más difícil)';
+      const sel = document.createElement('select');
+      unicas.forEach(v => sel.add(new Option(EJ[v].n, vars.indexOf(v))));
+      sel.value = vars.indexOf(id);
+      sel.onchange = () => { st.variante[slot] = +sel.value; guardarSt(); pintarRutina(); };
+      lab.append(sel); det.append(lab);
+    }
+    const tip = document.createElement('p'); tip.textContent = e.tip; det.append(tip);
+    if (e.tipo === 'hiit'){
+      const b = document.createElement('button'); b.textContent = 'Abrir temporizador'; b.style.width = '100%';
+      b.onclick = () => { const p = PRESET_HIIT[nv]; $('tw').value = p[0]; $('tr').value = p[1]; $('tn').value = p[2]; marcar(true); irA('hiit'); };
+      det.append(b);
+    } else if (obj){
+      const s = sugerencia(id, obj, siguiente);
+      const sg = document.createElement('div'); sg.className = 'sug'; sg.innerHTML = s.txt; det.append(sg);
+      const grid = document.createElement('div'); grid.className = 'sets';
+      const uLab = obj.unidad === 's' ? 'Segundos' : obj.unidad === 'm' ? 'Metros' : 'Reps';
+      grid.innerHTML = '<span></span><span class="mut">' + (e.tipo === 'kg' ? 'Kg' : '') + '</span><span class="mut">' + uLab + '</span>';
+      const filas = [];
+      for (let n = 0; n < obj.series; n++){
+        const lab = document.createElement('span'); lab.className = 'mut'; lab.textContent = 'Serie ' + (n + 1);
+        const kg = document.createElement('input'); kg.type = 'number'; kg.inputMode = 'decimal'; kg.step = '0.5'; kg.value = s.kg; kg.setAttribute('aria-label', 'Kg serie ' + (n + 1));
+        if (e.tipo !== 'kg') kg.style.visibility = 'hidden';
+        const rp = document.createElement('input'); rp.type = 'number'; rp.inputMode = 'numeric'; rp.value = s.val; rp.setAttribute('aria-label', uLab + ' serie ' + (n + 1));
+        grid.append(lab, kg, rp); filas.push([kg, rp]);
+      }
+      filas[0][0].oninput = () => filas.slice(1).forEach(f => { f[0].value = filas[0][0].value; });
+      det.append(grid);
+      const fila = document.createElement('div'); fila.className = 'row'; fila.style.marginTop = '10px';
+      if (desc){
+        const bd = document.createElement('button'); bd.className = 'sec'; bd.textContent = 'Descanso ' + (desc % 60 === 0 ? (desc / 60) + ' min' : desc + ' s');
+        bd.onclick = () => iniciarDescanso(desc); fila.append(bd);
+      }
+      const b = document.createElement('button'); b.textContent = 'Guardar series';
+      b.onclick = () => {
+        const sets = filas.map(([k, r]) => ({ kg: e.tipo === 'kg' ? (parseFloat(k.value) || 0) : 0, r: parseInt(r.value, 10) || 0 })).filter(x => x.r > 0);
+        if (!sets.length) return;
+        const hist = st.logs[id] = (st.logs[id] || []).filter(x => x.f !== HOY());
+        hist.push({ f: HOY(), sets }); if (hist.length > 60) hist.shift();
+        marcar(true); vibrar(40); guardarSt();
+        abierto = null; pintarRutina();
+      };
+      fila.append(b); det.append(fila);
+    }
+    li.append(head, det); ul.append(li);
+  });
+  const sem = st.sesiones.filter(d => (Date.now() - new Date(d)) < 7 * 864e5).length;
+  $('racha').textContent = 'Sesiones completadas: ' + st.sesiones.length + ' en total · ' + sem + ' en los últimos 7 días.';
+  pintarAviso();
+}
+$('nivel').onchange = () => {
+  st.nivel = +$('nivel').value; abierto = null;
+  // Al cambiar de nivel, cada ejercicio vuelve a la versión de ese nivel
+  st.variante = {}; guardarSt(); pintarRutina();
+};
+$('dia').onchange = () => { if (!RUTINAS[st.dia].extra) st.planDia = st.dia; st.dia = +$('dia').value; abierto = null; guardarSt(); pintarRutina(); };
+$('btnFin').onclick = () => {
+  st.sesiones.push(new Date().toISOString());
+  st.hechos['d' + st.dia] = [];
+  if (RUTINAS[st.dia].extra) st.dia = st.planDia || 0;
+  else st.dia = (st.dia + 1) % (st.diasSemana === 4 ? 4 : 3);
+  st.planDia = st.dia; $('dia').value = st.dia; abierto = null;
+  guardarSt(); vibrar([60, 60, 60]); pintarRutina();
+  $('racha').textContent = '¡Buen trabajo! ' + $('racha').textContent;
+};
+
+// ================= Tablas =================
+const fmtDesc = d => d ? (d % 60 === 0 ? (d / 60) + ' min' : d + ' s') : '–';
+$('tNivel').onchange = () => pintarTablas();
+function pintarTablas(){
+  const nv = +$('tNivel').value, cont = $('tablasLista'); cont.innerHTML = '';
+  RUTINAS.forEach((r, ri) => {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = '<h2>' + esc(r.nombre) + (r.extra ? '<span class="tag">especial</span>' : '<span class="tag">plan semanal</span>') + '</h2><p class="mut" style="margin-top:0">' + esc(r.desc) + '</p>';
+    const tb = document.createElement('table'); tb.className = 'tabla';
+    tb.innerHTML = '<thead><tr><th>Ejercicio</th><th>Series × reps</th><th>Descanso</th></tr></thead>';
+    const body = document.createElement('tbody');
+    r.ej.forEach(([vars, objs, desc]) => {
+      const e = EJ[vars[nv]], tr = document.createElement('tr');
+      const td = document.createElement('td'); td.append(crearFigura(e.fig)); const sp = document.createElement('span'); sp.textContent = e.n; td.append(sp);
+      const o = objs[nv].replace(/^(\d+)x/, '$1 × ');
+      tr.append(td); tr.insertAdjacentHTML('beforeend', '<td class="num">' + esc(o) + '</td><td class="num">' + fmtDesc(desc) + '</td>');
+      body.append(tr);
+    });
+    tb.append(body); c.append(tb);
+    const b = document.createElement('button'); b.textContent = 'Entrenar esta rutina'; b.style.cssText = 'width:100%;margin-top:12px';
+    b.onclick = () => {
+      if (!RUTINAS[st.dia].extra) st.planDia = st.dia;
+      st.dia = ri; st.nivel = nv; st.variante = {}; $('dia').value = ri; $('nivel').value = nv; abierto = null; guardarSt(); pintarRutina(); irA('hoy');
+    };
+    c.append(b); cont.append(c);
+  });
+}
+
+// ================= Recordatorios =================
+const DIAS = [['L','MO',1],['M','TU',2],['X','WE',3],['J','TH',4],['V','FR',5],['S','SA',6],['D','SU',0]];
+const rec = Object.assign({ dias: [1,3,5], hora: '19:00' }, store.get('cf_rec', {}));
+$('recHora').value = rec.hora;
+DIAS.forEach(([l, , n]) => {
+  const b = document.createElement('button'); b.textContent = l; b.classList.toggle('on', rec.dias.includes(n));
+  b.onclick = () => {
+    rec.dias = rec.dias.includes(n) ? rec.dias.filter(x => x !== n) : [...rec.dias, n];
+    b.classList.toggle('on'); store.set('cf_rec', rec); pintarAviso();
+  };
+  $('recDias').append(b);
+});
+$('recHora').onchange = () => { rec.hora = $('recHora').value || '19:00'; store.set('cf_rec', rec); };
+$('btnIcs').onclick = () => {
+  if (!rec.dias.length) { alertaSuave('Elige al menos un día.'); return; }
+  const [hh, mm] = rec.hora.split(':');
+  const d = new Date(); let i = 0;
+  while (!rec.dias.includes(d.getDay()) && i++ < 7) d.setDate(d.getDate() + 1);
+  const fecha = fechaLocal(d).replace(/-/g, '');
+  const byday = DIAS.filter(x => rec.dias.includes(x[2])).map(x => x[1]).join(',');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Core Fit//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',
+    'UID:corefit-' + Date.now() + '@corefit','DTSTAMP:' + stamp,'DTSTART:' + fecha + 'T' + hh + mm + '00','DURATION:PT1H',
+    'RRULE:FREQ=WEEKLY;BYDAY=' + byday,'SUMMARY:Entreno Core Fit','DESCRIPTION:Abre Core Fit y haz la rutina del día.',
+    'BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:Hora de entrenar','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  descargar('entreno-core-fit.ics', ics, 'text/calendar');
+};
+function alertaSuave(t){ const a = $('avisoHoy'); a.textContent = t; a.classList.remove('hid'); }
+function pintarAviso(){
+  const hoyEntrena = rec.dias.includes(new Date().getDay());
+  const yaHecho = st.sesiones.some(s => fechaLocal(new Date(s)) === HOY());
+  const a = $('avisoHoy');
+  if (yaHecho){ a.innerHTML = '<b>Entreno de hoy completado.</b> Ahora a por los pasos.'; a.classList.remove('hid'); }
+  else if (hoyEntrena){ a.innerHTML = '<b>Hoy toca entrenar</b> a las ' + esc(rec.hora) + ': ' + esc(RUTINAS[st.dia].nombre) + '.'; a.classList.remove('hid'); }
+  else a.classList.add('hid');
+}
+pintarRutina();
+
+// ================= Temporizador (basado en la hora real, aguanta pantallas bloqueadas) =================
+let tim = null, fase = 'listo', ronda = 0, finTs = 0, restoPausa = 0, actx = null, wake = null;
+function pitido(f, dur = 0.25){
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+    g.gain.value = 0.2; o.start(); o.stop(actx.currentTime + dur);
+  }catch(e){}
+}
+async function pedirWake(){ try{ if ('wakeLock' in navigator) wake = await navigator.wakeLock.request('screen'); }catch(e){} }
+function soltarWake(){ try{ wake && wake.release(); }catch(e){} wake = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tim) pedirWake(); });
+const fmt = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+let ultimoSeg = -1;
+function pintaReloj(resta){
+  $('reloj').textContent = fmt(Math.max(0, resta));
+  const f = $('fase');
+  f.textContent = { listo: 'Listo', trabajo: '¡Trabaja!', descanso: 'Descansa', fin: '¡Terminado!' }[fase];
+  f.className = 'phase ' + (fase === 'trabajo' ? 'work' : fase === 'descanso' ? 'rest' : '');
+  $('ronda').textContent = ronda ? 'Ronda ' + ronda + ' de ' + $('tn').value : ' ';
+}
+function tick(){
+  const resta = Math.ceil((finTs - Date.now()) / 1000);
+  if (resta !== ultimoSeg && resta <= 3 && resta > 0) pitido(440, 0.12);
+  ultimoSeg = resta;
+  if (resta <= 0){
+    const n = +$('tn').value;
+    if (fase === 'trabajo' && ronda < n){ fase = 'descanso'; finTs = Date.now() + $('tr').value * 1000; pitido(660); vibrar(300); }
+    else if (fase === 'descanso'){ ronda++; fase = 'trabajo'; finTs = Date.now() + $('tw').value * 1000; pitido(880); vibrar([150, 80, 150]); }
+    else { fase = 'fin'; clearInterval(tim); tim = null; $('tStart').textContent = 'Empezar'; pitido(990, 0.6); vibrar([200, 100, 200, 100, 400]); soltarWake(); pintaReloj(0); return; }
+  }
+  pintaReloj(Math.ceil((finTs - Date.now()) / 1000));
+}
+$('tStart').onclick = () => {
+  if (tim){ clearInterval(tim); tim = null; restoPausa = finTs - Date.now(); $('tStart').textContent = 'Seguir'; soltarWake(); return; }
+  if (fase === 'listo' || fase === 'fin'){ fase = 'trabajo'; ronda = 1; finTs = Date.now() + $('tw').value * 1000; pitido(880); vibrar(150); }
+  else finTs = Date.now() + restoPausa;
+  tim = setInterval(tick, 200); $('tStart').textContent = 'Pausa'; pedirWake(); tick();
+};
+$('tReset').onclick = () => { clearInterval(tim); tim = null; fase = 'listo'; ronda = 0; $('tStart').textContent = 'Empezar'; soltarWake(); pintaReloj(+$('tw').value); };
+document.querySelectorAll('#presets button').forEach(b => b.onclick = () => {
+  const [w, r, n] = b.dataset.p.split(','); $('tw').value = w; $('tr').value = r; $('tn').value = n;
+  if (!tim) $('tReset').onclick();
+});
+pintaReloj(+$('tw').value);
+
+// ================= Pasos =================
+const pasos = Object.assign({ meta: 8000, dias: {} }, store.get('cf_pasos', {}));
+const guardarPasos = () => store.set('cf_pasos', pasos);
+$('pasosMeta').value = pasos.meta;
+$('pasosMeta').onchange = () => { pasos.meta = Math.max(1000, parseInt($('pasosMeta').value, 10) || 8000); guardarPasos(); pintarPasos(); };
+$('pasosHoy').onchange = () => { pasos.dias[HOY()] = Math.max(0, parseInt($('pasosHoy').value, 10) || 0); guardarPasos(); pintarPasos(); };
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => { pasos.dias[HOY()] = (pasos.dias[HOY()] || 0) + +b.dataset.add; guardarPasos(); vibrar(20); pintarPasos(); });
+function pintarPasos(){
+  const h = pasos.dias[HOY()] || 0, pct = Math.min(1, h / pasos.meta);
+  $('aro').setAttribute('stroke-dashoffset', 314.16 * (1 - pct));
+  $('aroTxt').textContent = h.toLocaleString('es-ES');
+  $('aroMeta').textContent = h >= pasos.meta ? '¡objetivo cumplido!' : 'de ' + pasos.meta.toLocaleString('es-ES');
+  if (document.activeElement !== $('pasosHoy')) $('pasosHoy').value = h || '';
+  const bars = $('barras'), lab = $('barrasLab'); bars.innerHTML = ''; lab.innerHTML = '';
+  const datos = [];
+  for (let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i); datos.push([d, pasos.dias[fechaLocal(d)] || 0]); }
+  const mx = Math.max(pasos.meta, ...datos.map(x => x[1]));
+  datos.forEach(([d, v]) => {
+    const b = document.createElement('div'); b.style.height = (v / mx * 100) + '%'; b.title = v + ' pasos';
+    if (v < pasos.meta) b.className = 'low'; bars.append(b);
+    const s = document.createElement('span'); s.textContent = 'DLMXJVS'[d.getDay()]; lab.append(s);
+  });
+}
+// Contador con el acelerómetro (solo con la app abierta)
+let sensorOn = false, filtro = 9.8, ultimoPaso = 0, arriba = false, contados = 0;
+function onMotion(ev){
+  const a = ev.accelerationIncludingGravity; if (!a || a.x == null) return;
+  const m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+  filtro = filtro * 0.9 + m * 0.1;
+  const d = m - filtro, ahora = Date.now();
+  if (!arriba && d > 1.2 && ahora - ultimoPaso > 300){
+    arriba = true; ultimoPaso = ahora; contados++;
+    pasos.dias[HOY()] = (pasos.dias[HOY()] || 0) + 1;
+    if (contados % 10 === 0){ guardarPasos(); }
+    pintarPasos(); $('sensorTxt').textContent = 'Contando… ' + contados + ' pasos en esta caminata. Lleva el móvil en la mano o en el bolsillo.';
+  } else if (d < 0.3) arriba = false;
+}
+$('btnSensor').onclick = async () => {
+  if (sensorOn){
+    window.removeEventListener('devicemotion', onMotion); sensorOn = false; guardarPasos(); soltarWake();
+    $('btnSensor').textContent = 'Contar con el móvil mientras camino';
+    $('sensorTxt').textContent = 'Caminata guardada: ' + contados + ' pasos.'; return;
+  }
+  try{
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function'){
+      const r = await DeviceMotionEvent.requestPermission(); if (r !== 'granted') throw new Error('denegado');
+    }
+    if (typeof DeviceMotionEvent === 'undefined') throw new Error('sin sensor');
+    contados = 0; window.addEventListener('devicemotion', onMotion); sensorOn = true; pedirWake();
+    $('btnSensor').textContent = 'Parar y guardar';
+    $('sensorTxt').textContent = 'Contando… empieza a caminar.';
+  }catch(e){
+    $('sensorTxt').textContent = 'Este móvil no deja usar el sensor de movimiento. Apunta los pasos a mano desde Salud o Google Fit.';
+  }
+};
+
+// ================= Progreso =================
+let medidas = store.get('cf_medidas', []);
+$('fFecha').value = HOY();
+$('btnGuardar').onclick = () => {
+  const f = $('fFecha').value, p = parseFloat($('fPeso').value), c = parseFloat($('fCint').value);
+  if (!f || (isNaN(p) && isNaN(c))) return;
+  medidas = medidas.filter(m => m.f !== f);
+  medidas.push({ f, p: isNaN(p) ? null : p, c: isNaN(c) ? null : c });
+  medidas.sort((a, b) => a.f.localeCompare(b.f));
+  store.set('cf_medidas', medidas); $('fPeso').value = ''; $('fCint').value = '';
+  if (!isNaN(p)) $('cPeso').value = p;
+  vibrar(30); pintarProgreso();
+};
+function pintarProgreso(){
+  const tb = $('tabla'); tb.innerHTML = '';
+  medidas.slice().reverse().forEach(m => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + esc(m.f) + '</td><td>' + (m.p ?? '–') + '</td><td>' + (m.c ?? '–') + '</td>';
+    const td = document.createElement('td'), b = document.createElement('button');
+    b.className = 'del'; b.textContent = '✕'; b.setAttribute('aria-label', 'Borrar ' + m.f);
+    b.onclick = () => { medidas = medidas.filter(x => x.f !== m.f); store.set('cf_medidas', medidas); pintarProgreso(); };
+    td.append(b); tr.append(td); tb.append(tr);
+  });
+  const cs = medidas.filter(m => m.c != null);
+  const cv = $('graf'), dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth || 600, H = 180;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const css = getComputedStyle(document.documentElement);
+  ctx.fillStyle = css.getPropertyValue('--mut'); ctx.font = '13px system-ui';
+  if (cs.length < 2){ ctx.fillText('Añade dos medidas de cintura para ver la gráfica.', 6, H / 2); $('resumen').textContent = ''; return; }
+  const vals = cs.map(m => m.c), mn = Math.min(...vals) - 1, mx = Math.max(...vals) + 1;
+  const x = i => 36 + i * (W - 50) / (cs.length - 1), y = v => 12 + (mx - v) * (H - 30) / (mx - mn);
+  ctx.fillText(mx.toFixed(0), 4, 20); ctx.fillText(mn.toFixed(0), 4, H - 14);
+  ctx.strokeStyle = css.getPropertyValue('--ac'); ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
+  cs.forEach((m, i) => i ? ctx.lineTo(x(i), y(m.c)) : ctx.moveTo(x(i), y(m.c))); ctx.stroke();
+  ctx.fillStyle = css.getPropertyValue('--ac');
+  cs.forEach((m, i) => { ctx.beginPath(); ctx.arc(x(i), y(m.c), 4, 0, 7); ctx.fill(); });
+  const d = cs[cs.length - 1].c - cs[0].c;
+  $('resumen').textContent = 'Cambio de cintura desde ' + cs[0].f + ': ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' cm.';
+}
+// Copia de seguridad
+const CLAVES = ['cf_estado', 'cf_medidas', 'cf_pasos', 'cf_rec', 'cf_perfil'];
+$('btnExport').onclick = () => {
+  const o = { app: 'corefit', v: 1, fecha: new Date().toISOString() };
+  CLAVES.forEach(k => o[k] = store.get(k, null));
+  descargar('core-fit-copia-' + HOY() + '.json', JSON.stringify(o), 'application/json');
+};
+$('btnImport').onclick = () => $('fileImport').click();
+$('fileImport').onchange = async () => {
+  const f = $('fileImport').files[0]; if (!f) return;
+  try{
+    const o = JSON.parse(await f.text());
+    if (o.app !== 'corefit') throw 0;
+    CLAVES.forEach(k => { if (o[k] != null) store.set(k, o[k]); });
+    location.reload();
+  }catch(e){ $('resumen').textContent = 'Ese archivo no es una copia de Core Fit.'; }
+};
+
+// ================= Calorías (Mifflin-St Jeor) =================
+const perfil = store.get('cf_perfil', null);
+if (perfil) ['cSexo','cEdad','cAlt','cPeso','cAct'].forEach(k => perfil[k] != null && ($(k).value = perfil[k]));
+$('btnCalc').onclick = () => {
+  const s = $('cSexo').value, e = +$('cEdad').value, a = +$('cAlt').value, p = +$('cPeso').value, act = +$('cAct').value;
+  if (!e || !a || !p) return;
+  store.set('cf_perfil', { cSexo: s, cEdad: e, cAlt: a, cPeso: p, cAct: act });
+  const tmb = 10 * p + 6.25 * a - 5 * e + (s === 'h' ? 5 : -161);
+  const mant = Math.round(tmb * act);
+  const obj = Math.max(s === 'h' ? 1500 : 1200, mant - 400);
+  const r = $('cRes'); r.classList.remove('hid');
+  r.innerHTML = '<div>Mantenimiento aproximado: <b>' + mant + ' kcal/día</b></div>' +
+    '<div>Para perder grasa: <b>' + obj + ' kcal/día</b></div>' +
+    '<div>Proteína: <b>' + Math.round(p * 1.6) + '–' + Math.round(p * 2) + ' g/día</b></div>' +
+    '<div class="mut" style="margin-top:6px">Es una estimación. Si en 3 semanas tu cintura y tu peso no bajan, quita otras 150–200 kcal.</div>';
+};
+
+// ================= Instalación (PWA) =================
+const enApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let promptInstalar = null;
+const cerrada = store.get('cf_inst_cerrada', false);
+$('btnInstCerrar').onclick = () => { $('instalar').classList.add('hid'); store.set('cf_inst_cerrada', true); };
+if (!enApp && !cerrada && esIOS){
+  $('instTexto').innerHTML = 'En Safari, pulsa el botón <b>Compartir</b> (el cuadrado con la flecha) y luego <b>Añadir a pantalla de inicio</b>.';
+  $('instalar').classList.remove('hid');
+}
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); promptInstalar = e;
+  if (enApp || cerrada) return;
+  $('instTexto').textContent = 'Tenla en tu pantalla de inicio como una app más. Funciona sin internet.';
+  $('btnInstalar').classList.remove('hid'); $('instalar').classList.remove('hid');
+});
+$('btnInstalar').onclick = async () => {
+  if (!promptInstalar) return;
+  promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null;
+  $('instalar').classList.add('hid');
+};
+window.addEventListener('appinstalled', () => $('instalar').classList.add('hid'));
+if ('serviceWorker' in navigator && location.protocol !== 'file:'){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+// Si la app se abre otro día, refrescar la vista de hoy
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ pintarAviso(); pintarPasos(); } });
+pintarPasos();
+</script>
+</body>
+</html>
