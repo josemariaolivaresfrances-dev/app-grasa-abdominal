@@ -90,6 +90,12 @@ canvas{width:100%;height:180px}
 .tabla tr.tot td{font-weight:700;border-bottom:0}
 .tabla .nl{display:block;font-size:12px;color:var(--mut)}
 #dietaDia,#dietaSem{overflow-x:auto}#dietaDia .tabla,#dietaSem .tabla{font-size:13px}#dietaDia td,#dietaDia th,#dietaSem td,#dietaSem th{padding:7px 4px}#dietaDia .num,#dietaSem .num{white-space:normal}
+img.ilus{display:block;flex:none;width:72px;height:54px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--bd)}
+img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto 8px;border-radius:14px}
+.guia img.ilus.g{max-width:340px}
+.tabla img.ilus{width:44px;height:33px;border-radius:8px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) img.ilus{filter:brightness(.92)}}
+@media (max-width:400px){.tabla{font-size:13px}.tabla td,.tabla th{padding:8px 3px}.tabla th{letter-spacing:0}}
 .hid{display:none!important}
 @media (prefers-reduced-motion:reduce){.exh .chev{transition:none}}
 </style>
@@ -509,6 +515,23 @@ function animar(ts){
 requestAnimationFrame(animar);
 
 // ================= Ejercicios y rutinas =================
+// Ilustraciones (img/*.webp). Los ejercicios sin ilustración usan la figura animada.
+const ILUS = {
+  gatoCamello: 'gato-camello', oso: 'gato-camello', birdDog: 'bird-dog', plancha: 'plancha', stirPot: 'stir-pot', bodySaw: 'plancha-larga',
+  deadbug: 'dead-bug', deadbugBanda: 'dead-bug', toqueHombros: 'toque-hombros', rkc: 'plancha-rkc', planchaLarga: 'plancha-larga',
+  piernas: 'elevacion-piernas', encogInv: 'encogimiento-inverso', flutter: 'flutter-kicks', bicicleta: 'bicicleta',
+  planchaLat: 'plancha-lateral', hipDips: 'plancha-lateral', copenhague: 'plancha-lateral', planchaLatTrac: 'plancha-lateral',
+  giroRuso: 'giro-ruso', vsit: 'giro-ruso', cobra: 'cobra', nino: 'postura-nino', hollow: 'hollow', lsit: 'l-sit', lsitParalelas: 'l-sit',
+  ruedaRod: 'rueda-rodillas', ruedaPie: 'rueda-extendida', dragonFlag: 'dragon-flag', piernasColg: 'piernas-colgado', toesToBar: 'piernas-colgado',
+  limpiaparabrisas: 'piernas-colgado', rodillasColg: 'rodillas-colgado', rodillasCodos: 'rodillas-colgado', ringFallout: 'ring-fallout',
+  pallof: 'pallof', lenador: 'pallof', landmine: 'pallof', granjeroUni: 'granjero-unilateral'
+};
+function figura(e, grande){
+  if (!e.img) return crearFigura(e.fig);
+  const im = new Image(); im.src = e.img; im.alt = grande ? e.n : ''; im.className = 'ilus' + (grande ? ' g' : '');
+  im.loading = 'lazy'; im.decoding = 'async'; im.width = 640; im.height = 480;
+  return im;
+}
 // tipo: kg = con carga, reps = peso corporal, seg = tiempo, hiit = temporizador
 const EJ = {
   sentadilla:   { n: 'Sentadilla goblet', tipo: 'kg', fig: 'sentadilla', tip: 'Mancuerna o kettlebell pegada al pecho, pies a la anchura de los hombros. Baja con la espalda recta hasta que los muslos queden paralelos al suelo y sube empujando con los talones.' },
@@ -584,6 +607,7 @@ const EJ = {
   turco:        { n: 'Levantamiento turco (Turkish Get-Up)', tipo: 'kg', fig: 'pressHombro', tip: 'Tumbado con una kettlebell arriba y el brazo estirado, levántate paso a paso hasta quedar de pie sin dejar de mirar el peso, y vuelve igual. Aprende el movimiento primero sin peso.' },
   intervalos:   { n: 'Intervalos', tipo: 'hiit', fig: 'correr', tip: 'En bici, remo, comba o sprints. Pulsa el botón para abrir el temporizador con la configuración de tu nivel.' }
 };
+for (const id in ILUS) EJ[id].img = 'img/' + ILUS[id] + '.webp';
 // Cada ejercicio: [variante por nivel (principiante, intermedio, avanzado)], [objetivo por nivel], descanso en segundos
 function T(id, o, d){ return [[id, id, id], [o, o, o], d]; }
 const RUTINAS = [
@@ -731,11 +755,11 @@ function pintarRutina(){
     };
     cb.onclick = ev => ev.stopPropagation();
     cb.onchange = () => { marcar(cb.checked); if (cb.checked) vibrar(30); };
-    head.append(cb, crearFigura(e.fig), t, chev);
+    head.append(cb, figura(e), t, chev);
     head.onclick = () => { li.classList.toggle('open'); abierto = li.classList.contains('open') ? i : null; };
 
     const det = document.createElement('div'); det.className = 'det';
-    det.append(crearFigura(e.fig));
+    det.append(figura(e, true));
     if (unicas.length > 1){
       const lab = document.createElement('label'); lab.textContent = 'Versión (de más fácil a más difícil)';
       const sel = document.createElement('select');
@@ -816,7 +840,7 @@ function pintarTablas(){
     const body = document.createElement('tbody');
     r.ej.forEach(([vars, objs, desc]) => {
       const e = EJ[vars[nv]], tr = document.createElement('tr');
-      const td = document.createElement('td'); td.append(crearFigura(e.fig)); const sp = document.createElement('span'); sp.textContent = e.n; td.append(sp);
+      const td = document.createElement('td'); td.append(figura(e)); const sp = document.createElement('span'); sp.textContent = e.n; td.append(sp);
       const o = objs[nv].replace(/^(\d+)x/, '$1 × ');
       tr.append(td); tr.insertAdjacentHTML('beforeend', '<td class="num">' + esc(o) + '</td><td class="num">' + fmtDesc(desc) + '</td>');
       body.append(tr);
@@ -853,10 +877,10 @@ function pintarCatalogo(){
     const t = document.createElement('div'); t.className = 't';
     t.innerHTML = '<div class="nm">' + (i + 1) + '. ' + esc(e.n) + '</div><div class="mut">' + esc(mat) + '</div>';
     const chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '›';
-    head.append(crearFigura(e.fig), t, chev);
+    head.append(figura(e), t, chev);
     head.onclick = () => li.classList.toggle('open');
     const det = document.createElement('div'); det.className = 'det';
-    det.append(crearFigura(e.fig));
+    det.append(figura(e, true));
     const tip = document.createElement('p'); tip.textContent = e.tip; det.append(tip);
     li.append(head, det); ul.append(li);
   });
@@ -979,7 +1003,7 @@ function ponPaso(i){
   gPaso = i; const [id, seg, bloque] = GUIA[i];
   gFin = Date.now() + seg * 1000; gUlt = -1;
   $('gBloque').textContent = bloque;
-  $('gFig').innerHTML = ''; $('gFig').append(crearFigura(EJ[id || (GUIA[i + 1] ? GUIA[i + 1][0] : 'nino')].fig));
+  $('gFig').innerHTML = ''; $('gFig').append(figura(EJ[id || (GUIA[i + 1] ? GUIA[i + 1][0] : 'nino')], true));
   $('gNombre').textContent = id ? EJ[id].n : 'Descansa';
   $('gNombre').className = 'nm ' + (id ? 'work' : 'rest');
   $('gSig').textContent = 'Siguiente: ' + (id ? (GUIA[i + 1] && !GUIA[i + 1][0] ? 'descanso, luego ' : '') : '') + siguienteEj(i);
@@ -1018,7 +1042,7 @@ $('gSaltar').onclick = () => {
 $('gReset').onclick = () => {
   clearInterval(gTim); gTim = null; gPaso = -1; soltarWake(); $('gStart').textContent = 'Empezar';
   $('gBloque').innerHTML = '&nbsp;'; $('gNombre').textContent = 'Pulsa Empezar'; $('gNombre').className = 'nm';
-  $('gSig').textContent = 'Primero: ' + EJ[GUIA[0][0]].n; $('gFig').innerHTML = ''; $('gFig').append(crearFigura(EJ[GUIA[0][0]].fig));
+  $('gSig').textContent = 'Primero: ' + EJ[GUIA[0][0]].n; $('gFig').innerHTML = ''; $('gFig').append(figura(EJ[GUIA[0][0]], true));
   $('gReloj').textContent = fmt(GUIA_TOTAL); $('gProg').style.width = '0'; $('gResta').innerHTML = '&nbsp;';
 };
 $('gReset').onclick();
