@@ -1,5 +1,5 @@
 // Core Fit: guarda la app para que funcione sin internet.
-const VERSION = 'corefit-v4';
+const VERSION = 'corefit-v5';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

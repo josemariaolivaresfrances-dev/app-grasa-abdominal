@@ -84,6 +84,12 @@ canvas{width:100%;height:180px}
 #descanso{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums;z-index:6;max-width:616px;margin:auto;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #descanso span{flex:1}
 .det label select{margin-top:4px;color:var(--tx)}
+.guia svg.fig{width:160px;height:160px;display:block;margin:0 auto;background:var(--bg);border-radius:14px}
+.guia .nm{text-align:center;font-size:20px;font-weight:700;margin-top:8px}
+.prog{height:6px;background:var(--bd);border-radius:3px;overflow:hidden;margin:8px 0}.prog div{height:100%;background:var(--ac);width:0}
+.tabla tr.tot td{font-weight:700;border-bottom:0}
+.tabla .nl{display:block;font-size:12px;color:var(--mut)}
+#dietaDia,#dietaSem{overflow-x:auto}#dietaDia .tabla,#dietaSem .tabla{font-size:13px}#dietaDia td,#dietaDia th,#dietaSem td,#dietaSem th{padding:7px 4px}#dietaDia .num,#dietaSem .num{white-space:normal}
 .hid{display:none!important}
 @media (prefers-reduced-motion:reduce){.exh .chev{transition:none}}
 </style>
@@ -114,6 +120,7 @@ canvas{width:100%;height:180px}
     </div>
     <label for="dia">Día</label><select id="dia"></select>
     <p class="mut" id="diaDesc"></p>
+    <button id="btnGuiadaHoy" class="hid" style="width:100%;margin-bottom:8px">Empezar sesión guiada (30 min)</button>
     <p class="mut">Toca un ejercicio para ver cómo se hace y apuntar tus series.</p>
     <ul class="ex" id="lista"></ul>
     <div class="row" style="margin-top:12px"><button id="btnFin">Marcar sesión completada</button></div>
@@ -145,6 +152,14 @@ canvas{width:100%;height:180px}
     <select id="tNivel"><option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select>
   </div>
   <div id="tablasLista"></div>
+  <div class="card">
+    <h2>Catálogo de abdomen y core</h2>
+    <p class="mut" style="margin-top:0">Los mejores ejercicios reales para el tronco. Toca uno para ver cómo se hace.</p>
+    <div class="chips" id="catFiltro">
+      <button data-c="sin" class="on">Sin material (15)</button><button data-c="top">Los 30 mejores</button>
+    </div>
+    <ul class="ex" id="catLista" style="margin-top:8px"></ul>
+  </div>
 </section>
 
 <!-- ================= INTERVALOS ================= -->
@@ -164,6 +179,19 @@ canvas{width:100%;height:180px}
     <p class="mut" style="text-align:center" id="ronda">&nbsp;</p>
     <div class="row"><button id="tStart">Empezar</button><button class="sec" id="tReset">Reiniciar</button></div>
     <p class="mut">La pantalla se mantiene encendida mientras corre el temporizador. Suena un pitido y vibra en cada cambio.</p>
+  </div>
+  <div class="card guia" id="guia">
+    <h2>Sesión guiada: abdomen y core 30 min</h2>
+    <p class="mut" style="margin-top:0">Sin material, solo una esterilla. El móvil te va diciendo qué ejercicio toca, cuenta los 40 s de trabajo y 20 s de descanso y avisa cuando cambiar de lado.</p>
+    <p class="mut" id="gBloque" style="text-align:center;margin-bottom:4px">&nbsp;</p>
+    <div id="gFig"></div>
+    <div class="nm" id="gNombre">Pulsa Empezar</div>
+    <div class="big" id="gReloj">30:00</div>
+    <p class="mut" style="text-align:center;margin:0" id="gSig">&nbsp;</p>
+    <div class="prog"><div id="gProg"></div></div>
+    <p class="mut" style="text-align:center;margin-top:0" id="gResta">&nbsp;</p>
+    <div class="row"><button id="gStart">Empezar</button><button class="sec" id="gSaltar">Saltar</button><button class="sec" id="gReset">Reiniciar</button></div>
+    <p class="mut">Regla de técnica: tumbado boca arriba, mantén la zona lumbar pegada al suelo. Si notas tensión en la espalda baja, dobla un poco las rodillas o no bajes tanto las piernas.</p>
   </div>
   <div class="card mut">Ideas: bici estática, remo, sprints en cuesta, burpees o comba. Máximo 2–3 sesiones por semana.</div>
 </section>
@@ -244,6 +272,24 @@ canvas{width:100%;height:180px}
     </select>
     <div class="row" style="margin-top:12px"><button id="btnCalc">Calcular</button></div>
     <div class="res hid" id="cRes"></div>
+  </div>
+  <div class="card">
+    <h2>Plan barato sin cocinar (Países Bajos)</h2>
+    <p class="mut" style="margin-top:0">Dos tomas al día, mañana y noche, con productos de marca blanca de supermercados neerlandeses. Precios aproximados.</p>
+    <div class="banner"><b>Ojo: la versión base (~750 kcal) es un déficit muy agresivo</b>, por debajo del mínimo que usa esta app (1.500 kcal hombres, 1.200 mujeres). Tómala como base barata y añade comida hasta tu objetivo. Si notas mareos, frío constante o falta de fuerza, usa como mínimo la versión ampliada. Si vas a mantenerlo más de unos días, consúltalo con un médico o dietista.</div>
+    <div class="chips" id="dietaVer">
+      <button data-v="amp" class="on">Ampliado (~1.130 kcal)</button><button data-v="base">Base (~750 kcal)</button>
+    </div>
+    <div id="dietaDia" style="margin-top:8px"></div>
+    <div class="res hid" id="dietaObj"></div>
+    <h2 style="margin-top:16px">Compra semanal (7 días)</h2>
+    <div id="dietaSem"></div>
+    <h2 style="margin-top:16px">Reglas clave</h2>
+    <ul>
+      <li><b>Conservación:</b> pasa las alubias y judías verdes que sobren a un recipiente tapado en la nevera (no las dejes en la lata abierta) y cómelas al día siguiente.</li>
+      <li><b>Agua y sal:</b> bebe 2–3 litros de agua al día y añade sal y especias (ajo en polvo, pimienta, vinagre) al bol para evitar bajadas de tensión y digerir mejor la fibra.</li>
+      <li><b>Proteína primero:</b> si añades comida, sube primero el kwark: es lo que más protege tu músculo por menos dinero.</li>
+    </ul>
   </div>
   <div class="card">
     <h2>Lo que de verdad funciona</h2>
@@ -376,7 +422,39 @@ const POSES = {
   granjero:    { k: ['51,14 50,25 50,52 55,72 58,94 47,73 41,94 50,38 50,52 50,38 50,52',
                      '51,14 50,25 50,52 47,73 41,94 55,72 58,94 50,38 50,52 50,38 50,52'], tools: [['db', 8], ['db', 10]], seg: 0.6 },
   correr:      { k: ['55,14 52,25 48,52 60,66 54,84 44,74 34,90 58,36 64,30 44,38 40,46',
-                     '55,14 52,25 48,52 44,74 34,90 60,66 54,84 44,38 40,46 58,36 64,30'], seg: 0.35 }
+                     '55,14 52,25 48,52 44,74 34,90 60,66 54,84 44,38 40,46 58,36 64,30'], seg: 0.35 },
+  cuadrupedia: { k: ['80,56 72,62 42,62 42,92 22,92 42,92 22,92 72,77 72,92 72,77 72,92',
+                     '78,70 72,60 42,60 42,92 22,92 42,92 22,92 72,76 72,92 72,76 72,92'], seg: 2 },
+  birddog:     { k: ['80,56 72,62 42,62 42,92 22,92 42,92 22,92 72,77 72,92 72,77 72,92',
+                     '80,56 72,62 42,62 42,92 22,92 28,62 12,62 86,60 98,58 72,77 72,92'], seg: 1.6 },
+  oso:         { k: ['80,58 72,62 42,62 44,82 26,92 44,82 26,92 72,77 72,92 72,77 72,92',
+                     '80,58 72,62 42,61 44,80 26,92 44,80 26,92 72,77 72,92 72,77 72,92'], seg: 2 },
+  hollow:      { k: ['86,80 78,83 50,90 34,86 18,82 34,86 18,82 88,75 98,71 88,75 98,71',
+                     '86,82 78,85 50,90 34,88 18,85 34,88 18,85 88,78 98,75 88,78 98,75'], seg: 2 },
+  vsit:        { k: ['70,58 64,66 50,90 38,74 26,58 38,74 26,58 56,66 44,62 56,66 44,62',
+                     '72,61 66,69 50,90 37,77 24,63 37,77 24,63 58,69 46,66 58,69 46,66'], seg: 2 },
+  lsit:        { k: ['50,46 50,56 52,86 36,86 20,86 36,86 20,86 54,72 54,92 54,72 54,92',
+                     '50,44 50,54 52,84 36,84 20,84 36,84 20,84 54,70 54,92 54,70 54,92'], seg: 2 },
+  flutter:     { k: ['86,82 78,86 50,90 34,84 18,80 34,88 18,88 64,90 56,90 64,90 56,90',
+                     '86,82 78,86 50,90 34,88 18,88 34,84 18,80 64,90 56,90 64,90 56,90'], seg: 0.5 },
+  encogInv:    { k: ['88,86 78,88 50,88 50,70 36,70 50,70 36,70 66,90 56,90 66,90 56,90',
+                     '88,86 78,88 52,84 62,64 50,58 62,64 50,58 66,90 56,90 66,90 56,90'], seg: 1.4 },
+  bici:        { k: ['82,78 74,83 50,90 58,72 44,70 34,86 18,84 80,72 86,76 80,72 86,76',
+                     '82,78 74,83 50,90 34,86 18,84 58,72 44,70 80,72 86,76 80,72 86,76'], seg: 1.2 },
+  giroRuso:    { k: ['68,60 62,68 50,90 38,78 28,80 38,78 28,80 58,80 50,90 58,80 50,90',
+                     '68,60 62,68 50,90 38,78 28,80 38,78 28,80 68,80 72,90 68,80 72,90'], seg: 1 },
+  cobra:       { k: ['72,62 66,72 40,90 24,92 8,93 24,92 8,93 66,82 66,92 66,82 66,92',
+                     '74,72 68,80 40,91 24,92 8,93 24,92 8,93 68,86 66,92 68,86 66,92'], seg: 2.5 },
+  nino:        { k: ['78,88 70,84 40,82 56,92 36,92 56,92 36,92 84,90 96,92 84,90 96,92',
+                     '78,88 70,82 40,79 56,92 36,92 56,92 36,92 84,90 96,92 84,90 96,92'], seg: 2.5 },
+  toqueHombro: { k: [PLANCHA_ALTA, '83,65 72,70 45,80 30,86 15,92 30,86 15,92 64,78 72,70 72,81 72,92'], seg: 1 },
+  renegade:    { k: [PLANCHA_ALTA, '83,65 72,70 45,80 30,86 15,92 30,86 15,92 62,72 70,84 72,81 72,92'], tools: [['db', 8]] },
+  bodySaw:     { k: ['82,74 72,78 45,82 30,86 15,92 30,86 15,92 72,92 84,92 72,92 84,92',
+                     '76,74 66,78 39,82 24,86 9,92 24,86 9,92 72,92 84,92 72,92 84,92'], seg: 1.6 },
+  palanca:     { k: ['56,24 50,27 26,28 14,28 2,28 14,28 2,28 50,18 50,8 50,18 50,8',
+                     '56,24 50,27 30,30 40,20 30,30 40,20 30,30 50,18 50,8 50,18 50,8'], seg: 2, extra: BARRA_ALTA },
+  dragon:      { k: ['84,84 76,86 60,68 48,56 36,44 48,56 36,44 84,78 90,86 84,78 90,86',
+                     '84,84 76,86 58,82 42,79 26,76 42,79 26,76 84,78 90,86 84,78 90,86'], seg: 1.6, extra: BANCO(48, 88, 50) },
 };
 for (const k in POSES){
   const p = POSES[k];
@@ -469,9 +547,45 @@ const EJ = {
   cruce:        { n: 'Cruce de poleas', tipo: 'kg', fig: 'cruce', tip: 'Poleas altas, un pie adelante y el tronco un poco inclinado. Con los codos ligeramente flexionados, junta las manos delante y abajo apretando el pecho. Vuelve despacio notando el estiramiento.' },
   fondosPecho:  { n: 'Fondos para pecho', tipo: 'reps', fig: 'fondos', tip: 'En paralelas, inclina el tronco hacia delante y abre un poco los codos: así el trabajo va más al pecho. Baja hasta notar el estiramiento y sube. Usa la máquina asistida si aún no llegas.' },
   flexionDecl:  { n: 'Flexiones declinadas', tipo: 'reps', fig: 'flexionDecl', tip: 'Pies en un banco y manos en el suelo. Cuerpo recto y baja el pecho hasta casi tocar el suelo. Trabaja la parte alta del pecho y los hombros.' },
+  // ----- Abdomen y core (catálogo y rutina de 30 min) -----
+  gatoCamello:  { n: 'Gato-camello (Cat-Cow)', tipo: 'seg', fig: 'cuadrupedia', tip: 'En cuadrupedia, manos bajo los hombros y rodillas bajo las caderas. Alterna despacio arquear la espalda mirando un poco al frente y redondear la columna llevando el ombligo hacia el techo al soltar el aire.' },
+  birdDog:      { n: 'Perro de caza (Bird-Dog)', tipo: 'seg', fig: 'birddog', tip: 'Desde cuadrupedia, estira a la vez un brazo hacia delante y la pierna contraria hacia atrás hasta alinearlos con el tronco. Cadera nivelada, sin girar la pelvis, y abdomen apretado. El tiempo es por lado.' },
+  toqueHombros: { n: 'Plancha con toque de hombros', tipo: 'seg', fig: 'toqueHombro', tip: 'En plancha alta sobre las manos, pies separados al ancho de los hombros. Lleva una mano a tocar el hombro contrario de forma alterna sin que la cadera se balancee.' },
+  rkc:          { n: 'Plancha RKC', tipo: 'seg', fig: 'plancha', tip: 'Plancha sobre antebrazos con los puños cerrados. Aprieta al máximo abdomen, glúteos y cuádriceps y tira de los codos hacia los pies sin moverlos. Es más dura que la plancha normal: aguanta menos tiempo pero con tensión total.' },
+  encogInv:     { n: 'Encogimientos inversos', tipo: 'reps', fig: 'encogInv', tip: 'Boca arriba con las rodillas a 90°. Lleva los muslos al pecho enrollando la pelvis hasta despegar un poco el coxis del suelo. Baja vértebra a vértebra sin impulso.' },
+  flutter:      { n: 'Patadas de aleteo (Flutter Kicks)', tipo: 'seg', fig: 'flutter', tip: 'Espalda baja pegada al suelo y hombros algo elevados. Sube y baja las piernas estiradas alternando, con movimientos cortos y rápidos. Si la lumbar se arquea, sube más las piernas.' },
+  bicicleta:    { n: 'Abdominales en bicicleta', tipo: 'reps', fig: 'bici', tip: 'Boca arriba, manos detrás de la cabeza sin tirar del cuello. Lleva el hombro hacia la rodilla contraria mientras estiras del todo la otra pierna. Mejor giro controlado que rápido.' },
+  hipDips:      { n: 'Plancha lateral dinámica (Hip Dips)', tipo: 'seg', fig: 'planchaLat', tip: 'Sobre un antebrazo y el borde del pie, baja la cadera suavemente hacia el suelo y vuelve a subirla apretando el oblicuo. Cambia de lado a mitad de tiempo.' },
+  giroRuso:     { n: 'Giros rusos (Russian Twists)', tipo: 'reps', fig: 'giroRuso', tip: 'Sentado con el tronco inclinado unos 45° hacia atrás y la espalda recta. Gira los hombros de un lado a otro tocando el suelo junto a cada cadera. Pies en el aire o apoyados según tu control.' },
+  cobra:        { n: 'Postura de la esfinge o cobra', tipo: 'seg', fig: 'cobra', tip: 'Boca abajo, apoya antebrazos o manos bajo los hombros y eleva el pecho con la pelvis en el suelo. Respira lento y profundo para estirar el abdomen.' },
+  nino:         { n: 'Postura del niño', tipo: 'seg', fig: 'nino', tip: 'De rodillas, lleva los glúteos a los talones y estira los brazos al frente con la frente en la esterilla. Relaja la espalda baja y respira hondo.' },
+  hollow:       { n: 'Posición hueca (Hollow Body)', tipo: 'seg', fig: 'hollow', tip: 'Boca arriba, despega hombros y piernas del suelo con los brazos estirados por encima de la cabeza, como un plátano. La zona lumbar siempre pegada al suelo. Si cuesta, dobla las rodillas o sube más las piernas.' },
+  planchaLarga: { n: 'Plancha de palanca larga', tipo: 'seg', fig: 'plancha', tip: 'Como la plancha sobre antebrazos, pero con los codos por delante de los hombros. Cuanto más adelante, más difícil. Que la zona lumbar no se hunda.' },
+  vsit:         { n: 'Escuadra en V (V-Sit)', tipo: 'seg', fig: 'vsit', tip: 'Sentado en el suelo, inclina el tronco hacia atrás y eleva las piernas rectas formando una V, con los brazos hacia las espinillas. Espalda recta y aguanta. Empieza con las rodillas dobladas.' },
+  lsit:         { n: 'Escuadra en el suelo (L-Sit)', tipo: 'seg', fig: 'lsit', tip: 'Sentado con las piernas estiradas, apoya las manos junto a la cadera y empuja el suelo hasta despegar glúteos y piernas. Si no llegas, empieza con una pierna doblada.' },
+  bodySaw:      { n: 'Deslizamiento en plancha (Body Saw)', tipo: 'seg', fig: 'bodySaw', tip: 'En plancha sobre antebrazos con los pies sobre una toalla en suelo liso. Desliza el cuerpo hacia atrás y adelante empujando con los antebrazos, sin que la cadera se hunda.' },
+  oso:          { n: 'Paso del oso isométrico (Bear Hold)', tipo: 'seg', fig: 'oso', tip: 'En cuadrupedia, despega las rodillas un par de centímetros del suelo y aguanta con la espalda plana y el abdomen apretado. Respira sin soltar la tensión.' },
+  ruedaPie:     { n: 'Rueda abdominal de pie', tipo: 'reps', fig: 'rueda', tip: 'La versión más difícil de la rueda: desde de pie y con las piernas rectas, rueda hasta casi tocar el suelo con el cuerpo y vuelve. Domina antes la rueda de rodillas.' },
+  dragonFlag:   { n: 'Bandera del dragón (Dragon Flag)', tipo: 'reps', fig: 'dragon', tip: 'Tumbado en un banco agarrando el borde por detrás de la cabeza, eleva todo el cuerpo recto apoyado solo en los hombros y bájalo muy despacio sin doblar la cadera. Empieza con las rodillas dobladas.' },
+  frontLever:   { n: 'Palanca frontal (Front Lever)', tipo: 'seg', fig: 'palanca', tip: 'Colgado de la barra con los brazos rectos, lleva el cuerpo a la horizontal mirando al techo tirando de la barra hacia la cadera. Empieza con las rodillas recogidas y ve estirando las piernas.' },
+  toesToBar:    { n: 'Pies a la barra (Toes to Bar)', tipo: 'reps', fig: 'piernasColg', tip: 'Colgado de la barra, sube los pies hasta tocarla con las piernas lo más rectas posible. Baja controlando para no balancearte.' },
+  rodillasCodos:{ n: 'Rodillas a los codos colgado', tipo: 'reps', fig: 'rodillasColg', tip: 'Colgado de la barra, sube las rodillas hasta tocar los codos redondeando la espalda. Baja despacio.' },
+  limpiaparabrisas:{ n: 'Limpiaparabrisas en barra', tipo: 'reps', fig: 'piernasColg', tip: 'Colgado con los pies cerca de la barra, gira las piernas juntas de un lado a otro como un limpiaparabrisas. Muy avanzado: trabaja los oblicuos a fondo.' },
+  lsitParalelas:{ n: 'Escuadra en paralelas (L-Sit)', tipo: 'seg', fig: 'lsit', tip: 'Brazos estirados sobre las paralelas o dos bancos, hombros bajos y piernas rectas paralelas al suelo. Aguanta sin balancearte.' },
+  ringFallout:  { n: 'Extensión en anillas (Ring Fallout)', tipo: 'reps', fig: 'rueda', tip: 'De rodillas o de pie agarrando anillas o TRX, deja caer el cuerpo hacia delante estirando los brazos sin hundir la lumbar, y vuelve tirando con el abdomen. Cuanto más bajas las anillas, más difícil.' },
+  stirPot:      { n: 'Remover la olla (Stir the Pot)', tipo: 'seg', fig: 'plancha', tip: 'Plancha con los antebrazos sobre un fitball. Dibuja círculos pequeños con los codos sin mover la cadera. Cambia de sentido a mitad.' },
+  renegade:     { n: 'Remo en plancha (Renegade Row)', tipo: 'kg', fig: 'renegade', tip: 'En plancha alta sobre dos mancuernas, rema una hacia la cadera sin girar el tronco y alterna. Separa los pies para tener más estabilidad.' },
+  copenhague:   { n: 'Plancha Copenhague', tipo: 'seg', fig: 'planchaLat', tip: 'Plancha lateral con la pierna de arriba apoyada en un banco y la de abajo en el aire. Trabaja oblicuos y aductores. Empieza con la rodilla apoyada en el banco.' },
+  planchaLatTrac:{ n: 'Plancha lateral con tracción', tipo: 'reps', fig: 'planchaLat', tip: 'En plancha lateral, tira con la mano libre de una polea o banda hacia ti sin que la cadera baje ni el tronco gire. Las series son por lado.' },
+  deadbugBanda: { n: 'Bicho muerto con banda elástica', tipo: 'reps', fig: 'deadbug', tip: 'Como el bicho muerto, pero sujetando con los brazos estirados una banda anclada detrás de la cabeza. La tensión te obliga a apretar más el abdomen.' },
+  lenador:      { n: 'Leñador en polea (Cable Chop / Lift)', tipo: 'kg', fig: 'pallof', tip: 'De lado a la polea, lleva el agarre en diagonal de arriba abajo (chop) o de abajo arriba (lift) girando desde la cadera con los brazos casi rectos. Las series son por lado.' },
+  landmine:     { n: 'Rotación con barra (Landmine)', tipo: 'kg', fig: 'pallof', tip: 'Barra anclada en una esquina. Agarra el extremo con los brazos estirados y llévalo de una cadera a la otra en arco, girando caderas y pies con control.' },
+  granjeroUni:  { n: 'Paseo del granjero unilateral', tipo: 'kg', fig: 'granjero', tip: 'Una sola mancuerna o kettlebell pesada en una mano. Camina erguido sin inclinarte hacia el lado del peso. Cambia de mano en cada serie.' },
+  turco:        { n: 'Levantamiento turco (Turkish Get-Up)', tipo: 'kg', fig: 'pressHombro', tip: 'Tumbado con una kettlebell arriba y el brazo estirado, levántate paso a paso hasta quedar de pie sin dejar de mirar el peso, y vuelve igual. Aprende el movimiento primero sin peso.' },
   intervalos:   { n: 'Intervalos', tipo: 'hiit', fig: 'correr', tip: 'En bici, remo, comba o sprints. Pulsa el botón para abrir el temporizador con la configuración de tu nivel.' }
 };
 // Cada ejercicio: [variante por nivel (principiante, intermedio, avanzado)], [objetivo por nivel], descanso en segundos
+function T(id, o, d){ return [[id, id, id], [o, o, o], d]; }
 const RUTINAS = [
   { nombre: 'Día A · Piernas y tirón', desc: 'Sentadilla, dominadas y remo: los grandes músculos de piernas y espalda. Acaba con swings.', ej: [
     [['sentadilla','sentadillaB','sentadillaB'], ['3x10','4x8','5x5'], 120],
@@ -521,7 +635,13 @@ const RUTINAS = [
     [['pressInclinado','pressInclinado','pressInclinado'], ['3x10','4x10','4x8'], 90],
     [['fondosBanco','fondosPecho','fondosPecho'], ['3x10','3x8','4x10'], 90],
     [['cruce','cruce','cruce'], ['3x12','3x12','4x12'], 60],
-    [['flexion','flexionDecl','flexionDecl'], ['2x8','3x12','3x15'], 60] ]}
+    [['flexion','flexionDecl','flexionDecl'], ['2x8','3x12','3x15'], 60] ]},
+  { nombre: 'Abdomen y core 30 min (sin material)', extra: true, guiada: true, desc: 'En el suelo, solo con esterilla. Calentamiento, estabilización, abdomen inferior, oblicuos y vuelta a la calma: 40 s de trabajo y 20 s de descanso. Usa la sesión guiada y el móvil te marca los tiempos.', ej: [
+    T('gatoCamello', '1x60 s', 0), T('birdDog', '2x45 s', 0), T('plancha', '1x60 s', 30),
+    T('deadbug', '3x40 s', 20), T('toqueHombros', '3x40 s', 20), T('rkc', '3x40 s', 20),
+    T('piernas', '3x40 s', 20), T('encogInv', '3x40 s', 20), T('flutter', '3x40 s', 20),
+    T('bicicleta', '2x40 s', 20), T('hipDips', '2x40 s', 20), T('giroRuso', '2x40 s', 20),
+    T('cobra', '1x60 s', 0), T('nino', '1x60 s', 0) ]}
 ];
 const PLAN = RUTINAS.filter(r => !r.extra).length;
 const PRESET_HIIT = [[20,40,6],[30,30,8],[40,20,10]];
@@ -588,6 +708,7 @@ let abierto = null;
 function pintarRutina(){
   const r = RUTINAS[st.dia];
   $('diaDesc').textContent = r.desc;
+  $('btnGuiadaHoy').classList.toggle('hid', !r.guiada);
   const key = 'd' + st.dia;
   const hechos = st.hechos[key] || [];
   const ul = $('lista'); ul.innerHTML = '';
@@ -706,9 +827,44 @@ function pintarTablas(){
       if (!RUTINAS[st.dia].extra) st.planDia = st.dia;
       st.dia = ri; st.nivel = nv; st.variante = {}; $('dia').value = ri; $('nivel').value = nv; abierto = null; guardarSt(); pintarRutina(); irA('hoy');
     };
-    c.append(b); cont.append(c);
+    c.append(b);
+    if (r.guiada){ const g = document.createElement('button'); g.className = 'sec'; g.textContent = 'Sesión guiada'; g.style.cssText = 'width:100%;margin-top:8px'; g.onclick = abrirGuia; c.append(g); }
+    cont.append(c);
   });
 }
+
+// ================= Catálogo de abdomen y core =================
+const SM = 'Sin material';
+const CAT = {
+  sin: [['hollow',SM],['planchaLarga',SM],['rkc',SM],['vsit',SM],['lsit',SM],['bodySaw','Toalla en suelo liso'],['toqueHombros',SM],['planchaLat',SM],
+        ['deadbug',SM],['birdDog',SM],['oso',SM],['piernas',SM],['encogInv',SM],['flutter',SM],['plancha',SM]],
+  top: [['ruedaRod','Rueda abdominal'],['ruedaPie','Rueda abdominal'],['dragonFlag','Banco'],['frontLever','Barra de dominadas'],['piernasColg','Barra de dominadas'],
+        ['toesToBar','Barra de dominadas'],['rodillasCodos','Barra de dominadas'],['limpiaparabrisas','Barra de dominadas'],['lsitParalelas','Paralelas'],['vsit',SM],
+        ['hollow',SM],['ringFallout','Anillas o TRX'],['planchaLarga',SM],['rkc',SM],['bodySaw','Toalla o deslizadores'],['stirPot','Fitball'],['toqueHombros',SM],
+        ['renegade','Mancuernas'],['planchaLat',SM],['copenhague','Banco'],['planchaLatTrac','Polea o banda'],['deadbug',SM],['deadbugBanda','Banda elástica'],
+        ['birdDog',SM],['oso',SM],['pallof','Polea o banda'],['lenador','Polea'],['landmine','Barra anclada'],['granjeroUni','Mancuerna o kettlebell'],['turco','Kettlebell']]
+};
+let catSel = 'sin';
+function pintarCatalogo(){
+  const ul = $('catLista'); ul.innerHTML = '';
+  CAT[catSel].forEach(([id, mat], i) => {
+    const e = EJ[id], li = document.createElement('li');
+    const head = document.createElement('div'); head.className = 'exh';
+    const t = document.createElement('div'); t.className = 't';
+    t.innerHTML = '<div class="nm">' + (i + 1) + '. ' + esc(e.n) + '</div><div class="mut">' + esc(mat) + '</div>';
+    const chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '›';
+    head.append(crearFigura(e.fig), t, chev);
+    head.onclick = () => li.classList.toggle('open');
+    const det = document.createElement('div'); det.className = 'det';
+    det.append(crearFigura(e.fig));
+    const tip = document.createElement('p'); tip.textContent = e.tip; det.append(tip);
+    li.append(head, det); ul.append(li);
+  });
+}
+document.querySelectorAll('#catFiltro button').forEach(b => b.onclick = () => {
+  catSel = b.dataset.c; document.querySelectorAll('#catFiltro button').forEach(x => x.classList.toggle('on', x === b)); pintarCatalogo();
+});
+pintarCatalogo();
 
 // ================= Recordatorios =================
 const DIAS = [['L','MO',1],['M','TU',2],['X','WE',3],['J','TH',4],['V','FR',5],['S','SA',6],['D','SU',0]];
@@ -785,6 +941,7 @@ function tick(){
 }
 $('tStart').onclick = () => {
   if (tim){ clearInterval(tim); tim = null; restoPausa = finTs - Date.now(); $('tStart').textContent = 'Seguir'; soltarWake(); return; }
+  if (typeof gTim !== 'undefined' && gTim) $('gStart').onclick();
   if (fase === 'listo' || fase === 'fin'){ fase = 'trabajo'; ronda = 1; finTs = Date.now() + $('tw').value * 1000; pitido(880); vibrar(150); }
   else finTs = Date.now() + restoPausa;
   tim = setInterval(tick, 200); $('tStart').textContent = 'Pausa'; pedirWake(); tick();
@@ -795,6 +952,79 @@ document.querySelectorAll('#presets button').forEach(b => b.onclick = () => {
   if (!tim) $('tReset').onclick();
 });
 pintaReloj(+$('tw').value);
+
+// ================= Sesión guiada: abdomen y core 30 min =================
+// Cada paso: [ejercicio o null si es descanso, segundos, bloque, segundo en que cambiar de lado]
+const GUIA = (() => {
+  const p = [], B = ['Bloque 1 · Calentamiento', 'Bloque 2 · Estabilización', 'Bloque 3 · Abdomen inferior', 'Bloque 4 · Oblicuos y rotación', 'Bloque 5 · Vuelta a la calma'];
+  p.push(['gatoCamello', 60, B[0]], ['birdDog', 90, B[0], 45], ['plancha', 60, B[0]], [null, 30, B[0]]);
+  const circuito = (ids, rondas, b) => { for (let r = 1; r <= rondas; r++) ids.forEach((id, q) => p.push([id, 40, b + ' · ronda ' + r + ' de ' + rondas, id === 'hipDips' ? 20 : 0], [null, 20, b + ' · ronda ' + r + ' de ' + rondas])); };
+  circuito(['deadbug', 'toqueHombros', 'rkc'], 3, B[1]);
+  circuito(['piernas', 'encogInv', 'flutter'], 3, B[2]);
+  circuito(['bicicleta', 'hipDips', 'giroRuso'], 2, B[3]);
+  p.push(['cobra', 60, B[4]], ['nino', 60, B[4]]);
+  return p;
+})();
+const GUIA_TOTAL = GUIA.reduce((a, x) => a + x[1], 0);
+let gTim = null, gPaso = -1, gFin = 0, gResto = 0, gUlt = -1;
+function siguienteEj(i){ for (let j = i + 1; j < GUIA.length; j++) if (GUIA[j][0]) return EJ[GUIA[j][0]].n; return 'Fin'; }
+function pintaGuia(resta){
+  const paso = GUIA[gPaso], hecho = GUIA.slice(0, Math.max(0, gPaso)).reduce((a, x) => a + x[1], 0) + (paso ? paso[1] - resta : 0);
+  $('gReloj').textContent = fmt(Math.max(0, resta));
+  $('gProg').style.width = (100 * hecho / GUIA_TOTAL) + '%';
+  if (!paso){ $('gResta').innerHTML = '&nbsp;'; return; }
+  $('gResta').textContent = 'Paso ' + (gPaso + 1) + ' de ' + GUIA.length + ' · quedan ' + fmt(GUIA_TOTAL - hecho) + ' en total';
+}
+function ponPaso(i){
+  gPaso = i; const [id, seg, bloque] = GUIA[i];
+  gFin = Date.now() + seg * 1000; gUlt = -1;
+  $('gBloque').textContent = bloque;
+  $('gFig').innerHTML = ''; $('gFig').append(crearFigura(EJ[id || (GUIA[i + 1] ? GUIA[i + 1][0] : 'nino')].fig));
+  $('gNombre').textContent = id ? EJ[id].n : 'Descansa';
+  $('gNombre').className = 'nm ' + (id ? 'work' : 'rest');
+  $('gSig').textContent = 'Siguiente: ' + (id ? (GUIA[i + 1] && !GUIA[i + 1][0] ? 'descanso, luego ' : '') : '') + siguienteEj(i);
+  if (id){ pitido(880); vibrar([150, 80, 150]); } else { pitido(660); vibrar(300); }
+}
+function tickGuia(){
+  const paso = GUIA[gPaso], resta = Math.ceil((gFin - Date.now()) / 1000);
+  if (resta !== gUlt){
+    if (resta <= 3 && resta > 0) pitido(440, 0.12);
+    if (paso[3] && resta === paso[1] - paso[3]){ pitido(990, 0.3); vibrar([100, 60, 100]); $('gSig').textContent = '¡Cambia de lado!'; }
+  }
+  gUlt = resta;
+  if (resta <= 0){
+    if (gPaso + 1 < GUIA.length){ ponPaso(gPaso + 1); }
+    else {
+      clearInterval(gTim); gTim = null; soltarWake(); pitido(990, 0.6); vibrar([200, 100, 200, 100, 400]);
+      $('gNombre').textContent = '¡Sesión terminada!'; $('gNombre').className = 'nm'; $('gSig').textContent = 'Guardada en tus sesiones completadas.';
+      $('gBloque').innerHTML = '&nbsp;'; $('gStart').textContent = 'Empezar'; gPaso = GUIA.length;
+      st.sesiones.push(new Date().toISOString()); guardarSt(); pintarAviso();
+      $('gProg').style.width = '100%'; $('gReloj').textContent = '00:00'; $('gResta').innerHTML = '&nbsp;';
+      return;
+    }
+  }
+  pintaGuia(Math.ceil((gFin - Date.now()) / 1000));
+}
+$('gStart').onclick = () => {
+  if (gTim){ clearInterval(gTim); gTim = null; gResto = gFin - Date.now(); $('gStart').textContent = 'Seguir'; soltarWake(); return; }
+  if (tim) $('tStart').onclick(); // pausa el otro temporizador
+  if (gPaso < 0 || gPaso >= GUIA.length) ponPaso(0); else gFin = Date.now() + gResto;
+  gTim = setInterval(tickGuia, 200); $('gStart').textContent = 'Pausa'; pedirWake(); tickGuia();
+};
+$('gSaltar').onclick = () => {
+  if (gPaso < 0 || gPaso >= GUIA.length) return;
+  if (gPaso + 1 < GUIA.length){ ponPaso(gPaso + 1); gResto = GUIA[gPaso][1] * 1000; pintaGuia(GUIA[gPaso][1]); }
+};
+$('gReset').onclick = () => {
+  clearInterval(gTim); gTim = null; gPaso = -1; soltarWake(); $('gStart').textContent = 'Empezar';
+  $('gBloque').innerHTML = '&nbsp;'; $('gNombre').textContent = 'Pulsa Empezar'; $('gNombre').className = 'nm';
+  $('gSig').textContent = 'Primero: ' + EJ[GUIA[0][0]].n; $('gFig').innerHTML = ''; $('gFig').append(crearFigura(EJ[GUIA[0][0]].fig));
+  $('gReloj').textContent = fmt(GUIA_TOTAL); $('gProg').style.width = '0'; $('gResta').innerHTML = '&nbsp;';
+};
+$('gReset').onclick();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gTim) pedirWake(); });
+function abrirGuia(){ irA('hiit'); setTimeout(() => $('guia').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
+$('btnGuiadaHoy').onclick = abrirGuia;
 
 // ================= Pasos =================
 const pasos = Object.assign({ meta: 8000, dias: {} }, store.get('cf_pasos', {}));
@@ -914,19 +1144,82 @@ $('fileImport').onchange = async () => {
 // ================= Calorías (Mifflin-St Jeor) =================
 const perfil = store.get('cf_perfil', null);
 if (perfil) ['cSexo','cEdad','cAlt','cPeso','cAct'].forEach(k => perfil[k] != null && ($(k).value = perfil[k]));
+function kcalObjetivo(pf){
+  const tmb = 10 * pf.cPeso + 6.25 * pf.cAlt - 5 * pf.cEdad + (pf.cSexo === 'h' ? 5 : -161);
+  const mant = Math.round(tmb * pf.cAct);
+  return { mant, obj: Math.max(pf.cSexo === 'h' ? 1500 : 1200, mant - 400) };
+}
 $('btnCalc').onclick = () => {
   const s = $('cSexo').value, e = +$('cEdad').value, a = +$('cAlt').value, p = +$('cPeso').value, act = +$('cAct').value;
   if (!e || !a || !p) return;
   store.set('cf_perfil', { cSexo: s, cEdad: e, cAlt: a, cPeso: p, cAct: act });
-  const tmb = 10 * p + 6.25 * a - 5 * e + (s === 'h' ? 5 : -161);
-  const mant = Math.round(tmb * act);
-  const obj = Math.max(s === 'h' ? 1500 : 1200, mant - 400);
+  const { mant, obj } = kcalObjetivo({ cSexo: s, cEdad: e, cAlt: a, cPeso: p, cAct: act });
   const r = $('cRes'); r.classList.remove('hid');
   r.innerHTML = '<div>Mantenimiento aproximado: <b>' + mant + ' kcal/día</b></div>' +
     '<div>Para perder grasa: <b>' + obj + ' kcal/día</b></div>' +
     '<div>Proteína: <b>' + Math.round(p * 1.6) + '–' + Math.round(p * 2) + ' g/día</b></div>' +
     '<div class="mut" style="margin-top:6px">Es una estimación. Si en 3 semanas tu cintura y tu peso no bajan, quita otras 150–200 kcal.</div>';
+  pintarDieta();
 };
+
+// ================= Plan barato sin cocinar (Países Bajos) =================
+// [toma, alimento, nombre en el súper, kcal mín, kcal máx, proteína g, € mín, € máx]
+const DIETA = {
+  base: [
+    ['Mañana', '2 plátanos medianos', 'Bananen (1 kg ≈ €1,49–1,79)', 200, 220, 2.5, 0.50, 0.65],
+    ['Noche', '500 g de queso fresco batido 0%', 'Magere kwark (medio bote de 1 kg)', 260, 260, 45, 0.80, 0.80],
+    ['Noche', 'Medio bote de alubias rojas', 'Kidneybonen (~125 g escurridos)', 130, 130, 9, 0.33, 0.33],
+    ['Noche', 'Medio bote de judías verdes', 'Sperziebonen (~110 g escurridos)', 28, 28, 1.5, 0.48, 0.48],
+    ['Noche', 'Medio pepino', 'Komkommer (~200 g)', 25, 25, 1, 0.40, 0.40],
+    ['Noche', '3 tortitas de maíz', 'Maïswafels', 95, 95, 2, 0.15, 0.15] ],
+  sem: [
+    ['Plátanos', 'Bananen', '14 unidades (~2 kg)', 3.50, 4.55, 'Plátanos', '14 unidades (~2 kg)', 3.50, 4.55],
+    ['Queso fresco batido 0%', 'Magere kwark, 1 kg', '4 botes', 5.60, 6.36, '', '7 botes', 11.20, 12.72],
+    ['Alubias rojas en bote', 'Kidneybonen, 400 g', '4 botes', 2.30, 2.60, '', '7 botes', 4.60, 5.20],
+    ['Judías verdes en bote', 'Sperziebonen', '4 botes', 3.35, 3.80, '', '4 botes', 3.35, 3.80],
+    ['Pepino entero', 'Komkommer', '4 piezas', 2.80, 3.20, '', '4 piezas', 2.80, 3.20],
+    ['Tortitas de maíz', 'Maïswafels', '21 tortitas (2 paquetes)', 1.05, 1.78, '', '21 tortitas (2 paquetes)', 1.05, 1.78] ]
+};
+DIETA.amp = DIETA.base.map(f => f.slice());
+DIETA.amp[1] = ['Noche', '1 kg de queso fresco batido 0%', 'Magere kwark (bote entero)', 520, 520, 90, 1.60, 1.60];
+DIETA.amp[2] = ['Noche', 'Bote entero de alubias rojas', 'Kidneybonen (~250 g escurridos)', 260, 260, 18, 0.66, 0.66];
+let dietaVer = 'amp';
+const eur = n => '€' + n.toFixed(2).replace('.', ',');
+const rango = (a, b, f) => a === b ? f(a) : f(a) + '–' + f(b).replace('€', '');
+const kc = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+function pintarDieta(){
+  const filas = DIETA[dietaVer];
+  let h = '<table class="tabla"><thead><tr><th>Alimento</th><th>kcal</th><th>Prot.</th><th>Coste</th></tr></thead><tbody>', toma = '';
+  const tot = [0, 0, 0, 0, 0];
+  filas.forEach(([tm, al, nl, k1, k2, pr, c1, c2]) => {
+    if (tm !== toma){ toma = tm; h += '<tr><td colspan="4" style="display:table-cell"><b>' + (tm === 'Mañana' ? 'Mañana · desayuno rápido' : 'Noche · bol único') + '</b></td></tr>'; }
+    h += '<tr><td style="display:table-cell">' + esc(al) + '<span class="nl">' + esc(nl) + '</span></td><td class="num">' + rango(k1, k2, kc) + '</td><td class="num">' + String(pr).replace('.', ',') + ' g</td><td class="num">' + rango(c1, c2, eur) + '</td></tr>';
+    tot[0] += k1; tot[1] += k2; tot[2] += pr; tot[3] += c1; tot[4] += c2;
+  });
+  h += '<tr class="tot"><td style="display:table-cell">Total diario</td><td class="num">~' + rango(Math.round(tot[0]), Math.round(tot[1]), kc) + '</td><td class="num">~' + Math.round(tot[2]) + ' g</td><td class="num">~' + rango(tot[3], tot[4], eur) + '</td></tr></tbody></table>';
+  if (dietaVer === 'amp') h += '<p class="mut">Igual que la base, pero con el bote entero de kwark y de alubias: unos €1,10 más al día y casi el doble de proteína para proteger tu músculo.</p>';
+  $('dietaDia').innerHTML = h;
+  const amp = dietaVer === 'amp'; let s1 = 0, s2 = 0;
+  let w = '<table class="tabla"><thead><tr><th>Producto</th><th>Cantidad</th><th>Gasto</th></tr></thead><tbody>';
+  DIETA.sem.forEach(f => {
+    const cant = amp ? f[6] : f[2], a = amp ? f[7] : f[3], b = amp ? f[8] : f[4]; s1 += a; s2 += b;
+    w += '<tr><td style="display:table-cell">' + esc(f[0]) + '<span class="nl">' + esc(f[1]) + '</span></td><td>' + esc(cant) + '</td><td class="num">' + rango(a, b, eur) + '</td></tr>';
+  });
+  w += '<tr class="tot"><td style="display:table-cell">Total semanal</td><td></td><td class="num">~' + rango(Math.round(s1), Math.round(s2), n => '€' + n) + '</td></tr></tbody></table>';
+  $('dietaSem').innerHTML = w;
+  const pf = store.get('cf_perfil', null), o = $('dietaObj');
+  if (pf && pf.cPeso){
+    const { obj } = kcalObjetivo(pf), falta = obj - Math.round((tot[0] + tot[1]) / 2);
+    o.classList.remove('hid');
+    o.innerHTML = 'Tu objetivo según la calculadora: <b>' + kc(obj) + ' kcal/día</b>. ' + (falta > 50
+      ? 'A esta versión le faltan unas <b>' + kc(falta) + ' kcal</b>: añade más kwark, alubias, plátanos o tortitas de maíz hasta llegar.'
+      : 'Esta versión ya llega a tu objetivo.');
+  } else { o.classList.remove('hid'); o.innerHTML = 'Calcula arriba tus calorías y te diré cuánto te falta para llegar a tu objetivo con este plan.'; }
+}
+document.querySelectorAll('#dietaVer button').forEach(b => b.onclick = () => {
+  dietaVer = b.dataset.v; document.querySelectorAll('#dietaVer button').forEach(x => x.classList.toggle('on', x === b)); pintarDieta();
+});
+pintarDieta();
 
 // ================= Instalación (PWA) =================
 const enApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
