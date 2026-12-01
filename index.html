@@ -121,8 +121,8 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
     <div class="row">
       <div><label for="nivel">Nivel</label>
       <select id="nivel"><option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select></div>
-      <div><label for="dSem">Días por semana</label>
-      <select id="dSem"><option value="3">3 días (A, B, C)</option><option value="4">4 días (A, B, C, D)</option></select></div>
+      <div><label for="dSem">Plan</label>
+      <select id="dSem"><option value="3">Gimnasio 3 días</option><option value="4">Gimnasio 4 días</option><option value="casa">En casa 3 días (cuerpo + goma)</option></select></div>
     </div>
     <label for="dia">Día</label><select id="dia"></select>
     <p class="mut" id="diaDesc"></p>
@@ -136,6 +136,7 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
     <h2>Por qué este plan</h2>
     <p class="mut" style="margin-top:0">Se basa en ejercicios compuestos (sentadilla, peso muerto, dominadas, press, remo, fondos) porque mueven mucho músculo a la vez: gastan más energía y te ayudan a mantener o ganar músculo mientras comes en déficit. Los swings, burpees e intervalos suben el gasto en poco tiempo. El core se trabaja con ejercicios exigentes (rueda, elevaciones colgado, Pallof) que fortalecen y marcan cuando baja la grasa.</p>
     <p class="mut">Sube de versión cuando completes todas las series con buena técnica: por ejemplo, dominadas asistidas → negativas → dominadas completas. Camina 7.000–10.000 pasos al día.</p>
+    <p class="mut">¿Entrenas en casa? Elige «En casa 3 días» en Plan: rutinas A, B y C solo con tu cuerpo y una goma elástica. Con la goma, para subir la dificultad cógela más corta o dóblala.</p>
   </div>
   <div class="card">
     <h2>Recordatorios</h2>
@@ -159,10 +160,10 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
   </div>
   <div id="tablasLista"></div>
   <div class="card">
-    <h2>Catálogo de abdomen y core</h2>
-    <p class="mut" style="margin-top:0">Los mejores ejercicios reales para el tronco. Toca uno para ver cómo se hace.</p>
+    <h2>Catálogo de ejercicios</h2>
+    <p class="mut" style="margin-top:0">«En casa» reúne ejercicios de todo el cuerpo con tu peso y una goma elástica. Las otras dos listas son lo mejor para abdomen y core. Toca uno para ver cómo se hace.</p>
     <div class="chips" id="catFiltro">
-      <button data-c="sin" class="on">Sin material (15)</button><button data-c="top">Los 30 mejores</button>
+      <button data-c="casa" class="on">En casa: cuerpo + goma</button><button data-c="sin">Sin material (15)</button><button data-c="top">Los 30 mejores</button>
     </div>
     <ul class="ex" id="catLista" style="margin-top:8px"></ul>
   </div>
@@ -461,7 +462,30 @@ const POSES = {
                      '56,24 50,27 30,30 40,20 30,30 40,20 30,30 50,18 50,8 50,18 50,8'], seg: 2, extra: BARRA_ALTA },
   dragon:      { k: ['84,84 76,86 60,68 48,56 36,44 48,56 36,44 84,78 90,86 84,78 90,86',
                      '84,84 76,86 58,82 42,79 26,76 42,79 26,76 84,78 90,86 84,78 90,86'], seg: 1.6, extra: BANCO(48, 88, 50) },
+  sentadillaPC:{ k: ['50,14 50,25 50,52 52,72 50,94 49,72 50,94 60,34 70,36 60,34 70,36',
+                     '49,31 46,41 36,66 58,70 50,94 57,71 50,94 58,46 70,46 58,46 70,46'] },
+  sentadillaSalto:{ k: ['49,31 46,41 36,66 58,70 50,94 57,71 50,94 42,52 34,58 42,52 34,58',
+                     '50,6 50,17 50,44 51,64 50,86 49,64 50,86 56,8 58,0 56,8 58,0'], seg: 0.8 },
+  zancadaPC:   { k: [DE_PIE, '48,28 48,39 48,66 62,72 62,94 40,90 28,94 48,51 48,63 48,51 48,63'] },
+  puente:      { k: ['88,89 78,90 54,90 38,72 32,92 38,72 32,92 66,92 56,92 66,92 56,92',
+                     '88,88 78,87 55,74 36,68 32,92 36,68 32,92 66,92 56,92 66,92 56,92'] },
+  pica:        { k: ['70,78 66,70 46,44 36,68 26,92 36,68 26,92 69,81 72,92 69,81 72,92',
+                     '73,87 65,80 46,48 36,70 26,92 36,70 26,92 58,86 72,92 58,86 72,92'] },
+  remoGoma:    { k: ['36,54 34,64 30,90 50,90 70,90 50,90 70,90 50,70 64,76 50,70 64,76',
+                     '35,54 33,64 30,90 50,90 70,90 50,90 70,90 22,72 36,78 22,72 36,78'], tools: [['banda', 8, 72, 89]] },
+  curlGoma:    { k: ['50,14 50,25 50,52 51,72 50,94 49,72 50,94 51,40 52,56 49,40 50,56',
+                     '50,14 50,25 50,52 51,72 50,94 49,72 50,94 51,40 58,30 49,40 56,30'], tools: [['banda', 8, 50, 94]] },
+  aperturas:   { k: ['50,14 50,25 50,52 45,72 43,94 55,72 57,94 43,29 47,29 57,29 53,29',
+                     '50,14 50,25 50,52 45,72 43,94 55,72 57,94 37,26 23,26 63,26 77,26'], tools: [['banda', 8, 'j10']] },
+  superman:    { k: ['84,87 74,90 46,91 30,91 14,91 30,91 14,91 86,90 96,90 86,90 96,90',
+                     '84,82 74,87 46,91 30,88 14,84 30,88 14,84 86,84 96,80 86,84 96,80'], seg: 1.6 },
+  jacks:       { k: ['50,14 50,25 50,52 48,72 47,94 52,72 53,94 46,38 45,52 54,38 55,52',
+                     '50,12 50,23 50,50 42,70 34,92 58,70 66,92 40,16 34,6 60,16 66,6'], seg: 0.6 },
 };
+POSES.sentadillaGoma = { k: [SQ_ARRIBA, SQ_ABAJO], tools: [['banda', 8, 50, 94]] };
+POSES.pesoMuertoGoma = { k: POSES.pesomuerto.k, tools: [['banda', 8, 49, 94]] };
+POSES.remoInclGoma = { k: POSES.remoBarra.k, tools: [['banda', 8, 48, 94]] };
+POSES.pressGoma = { k: POSES.pressHombro.k, tools: [['banda', 8, 50, 94]] };
 for (const k in POSES){
   const p = POSES[k];
   p.K = p.k.map(s => s.trim().split(/\s+/).map(q => q.split(',').map(Number)));
@@ -481,7 +505,9 @@ function crearFigura(clave){
   const delante = SEG.map(() => mk('line', { stroke: 'var(--ac)', 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
   const cuello = mk('line', { stroke: 'var(--ac)', 'stroke-width': 4.5, 'stroke-linecap': 'round' });
   const cabeza = mk('circle', { r: 6, fill: 'var(--ac)' });
-  const tools = p.tools.filter(t => t[0] !== 'cable').map(([t, j]) => {
+  // banda = goma elástica: de un punto fijo (x, y) o de otra articulación ('j10') a la articulación j
+  const bandas = p.tools.filter(t => t[0] === 'banda').map(([, j, x, y]) => [j, x, y, mk('line', { x1: x, y1: y, stroke: 'var(--warn)', 'stroke-width': 2.5, 'stroke-linecap': 'round' })]);
+  const tools = p.tools.filter(t => t[0] !== 'cable' && t[0] !== 'banda').map(([t, j]) => {
     if (t === 'bar') return [j, 'c', mk('circle', { r: 7, fill: 'none', stroke: 'var(--tx)', 'stroke-width': 2.5 })];
     if (t === 'wheel') return [j, 'c', mk('circle', { r: 5, fill: 'none', stroke: 'var(--tx)', 'stroke-width': 3 })];
     if (t === 'kb') return [j, 'kb', mk('circle', { r: 4.5, fill: 'var(--tx)' })];
@@ -495,6 +521,10 @@ function crearFigura(clave){
     SEG2.forEach((s, q) => set(atras[q], s)); SEG.forEach((s, q) => set(delante[q], s));
     set(cuello, [0, 1]); cabeza.setAttribute('cx', J[0][0]); cabeza.setAttribute('cy', J[0][1]);
     cables.forEach(([j, el]) => { el.setAttribute('x2', J[j][0]); el.setAttribute('y2', J[j][1]); });
+    bandas.forEach(([j, x, y, el]) => {
+      if (typeof x === 'string'){ const o = J[+x.slice(1)]; el.setAttribute('x1', o[0]); el.setAttribute('y1', o[1]); }
+      el.setAttribute('x2', J[j][0]); el.setAttribute('y2', J[j][1]);
+    });
     tools.forEach(([j, forma, el]) => {
       if (forma === 'c'){ el.setAttribute('cx', J[j][0]); el.setAttribute('cy', J[j][1]); }
       else if (forma === 'kb'){ el.setAttribute('cx', J[j][0]); el.setAttribute('cy', J[j][1] + 4); }
@@ -605,6 +635,26 @@ const EJ = {
   landmine:     { n: 'Rotación con barra (Landmine)', tipo: 'kg', fig: 'pallof', tip: 'Barra anclada en una esquina. Agarra el extremo con los brazos estirados y llévalo de una cadera a la otra en arco, girando caderas y pies con control.' },
   granjeroUni:  { n: 'Paseo del granjero unilateral', tipo: 'kg', fig: 'granjero', tip: 'Una sola mancuerna o kettlebell pesada en una mano. Camina erguido sin inclinarte hacia el lado del peso. Cambia de mano en cada serie.' },
   turco:        { n: 'Levantamiento turco (Turkish Get-Up)', tipo: 'kg', fig: 'pressHombro', tip: 'Tumbado con una kettlebell arriba y el brazo estirado, levántate paso a paso hasta quedar de pie sin dejar de mirar el peso, y vuelve igual. Aprende el movimiento primero sin peso.' },
+  // ----- En casa: peso corporal y goma elástica -----
+  sentadillaPC: { n: 'Sentadilla con peso corporal', tipo: 'reps', fig: 'sentadillaPC', tip: 'Pies a la anchura de los hombros y brazos al frente para equilibrarte. Lleva la cadera atrás y abajo hasta que los muslos queden paralelos al suelo, con el pecho alto y los talones apoyados. Sube empujando el suelo.' },
+  sentadillaGoma:{ n: 'Sentadilla con goma', tipo: 'reps', fig: 'sentadillaGoma', tip: 'Pisa la goma con los dos pies a la anchura de los hombros y sujeta los extremos a la altura de los hombros. Baja en sentadilla y sube estirando del todo: la goma aprieta más arriba. Para más tensión, cógela más corta.' },
+  sentadillaSalto:{ n: 'Sentadilla con salto', tipo: 'reps', fig: 'sentadillaSalto', tip: 'Baja a media sentadilla y salta hacia arriba con fuerza. Aterriza suave sobre la parte delantera del pie, con las rodillas un poco flexionadas, y enlaza la siguiente. Sube mucho el pulso.' },
+  zancadaPC:    { n: 'Zancadas alternas', tipo: 'reps', fig: 'zancadaPC', tip: 'Da un paso largo al frente y baja hasta que la rodilla de atrás casi toque el suelo. Tronco recto y rodilla de delante sobre el pie. Vuelve y cambia de pierna. Las repeticiones son por pierna.' },
+  bulgara:      { n: 'Sentadilla búlgara', tipo: 'reps', fig: 'zancadaPC', tip: 'El empeine del pie de atrás apoyado en el sofá o una silla. Baja recto con la pierna de delante hasta que el muslo quede paralelo al suelo. Muy dura sin peso: si es fácil, pisa la goma con el pie de delante. Por pierna.' },
+  puente:       { n: 'Puente de glúteo', tipo: 'reps', fig: 'puente', tip: 'Boca arriba con las rodillas dobladas y los pies cerca del culo. Sube la cadera apretando los glúteos hasta formar una línea de rodillas a hombros y aguanta 1 segundo arriba. Si quieres más, pon la goma sobre la cadera sujeta con las manos al suelo.' },
+  puenteUna:    { n: 'Puente de glúteo a una pierna', tipo: 'reps', fig: 'puente', tip: 'Como el puente, pero con una pierna estirada en el aire. Sube la cadera sin que se incline hacia un lado. Las repeticiones son por pierna.' },
+  pesoMuertoGoma:{ n: 'Peso muerto rumano con goma', tipo: 'reps', fig: 'pesoMuertoGoma', tip: 'Pisa la goma con los dos pies y sujétala con los brazos estirados. Rodillas un poco flexionadas: lleva la cadera atrás con la espalda recta hasta notar los isquios y vuelve apretando glúteos.' },
+  flexionInclinada:{ n: 'Flexiones inclinadas (manos en el sofá)', tipo: 'reps', fig: 'flexion', tip: 'Manos en el borde del sofá, una silla firme o la encimera, y cuerpo recto. Baja el pecho hasta el borde y empuja. Cuanto más bajo el apoyo, más difícil. El paso previo a las flexiones en el suelo.' },
+  pica:         { n: 'Flexiones en pica', tipo: 'reps', fig: 'pica', tip: 'Desde la plancha, sube la cadera hasta formar una V invertida. Dobla los codos llevando la cabeza hacia el suelo, delante de las manos, y empuja. Trabaja los hombros como un press sin peso.' },
+  pressGoma:    { n: 'Press de hombros con goma', tipo: 'reps', fig: 'pressGoma', tip: 'Pisa la goma y sube los extremos a los hombros. Empuja hacia arriba hasta estirar los brazos sin arquear la espalda y baja despacio. Con un pie delante y otro detrás te costará menos mantener el equilibrio.' },
+  fondosSilla:  { n: 'Fondos en silla', tipo: 'reps', fig: 'fondosBanco', tip: 'Manos en el borde de una silla firme (contra la pared para que no se mueva), dedos hacia delante. Baja doblando los codos hacia atrás hasta unos 90° y sube. Con las rodillas dobladas es más fácil.' },
+  remoGoma:     { n: 'Remo sentado con goma', tipo: 'reps', fig: 'remoGoma', tip: 'Sentado con las piernas estiradas y la goma pasada por las plantas de los pies. Tira de los extremos hacia el ombligo juntando los omóplatos, con la espalda recta, y vuelve despacio. Es tu sustituto de las máquinas de remo.' },
+  remoInclGoma: { n: 'Remo inclinado con goma', tipo: 'reps', fig: 'remoInclGoma', tip: 'Pisa la goma, inclínate unos 45° con la espalda recta y tira de los extremos hacia la cadera juntando los omóplatos. Baja controlando.' },
+  aperturasGoma:{ n: 'Aperturas con goma (Pull-Apart)', tipo: 'reps', fig: 'aperturas', tip: 'De pie, sujeta la goma con los brazos estirados al frente a la altura del pecho. Ábrelos hacia los lados hasta que la goma toque el pecho, juntando los omóplatos. Ideal para la espalda alta y la postura.' },
+  curlGoma:     { n: 'Curl de bíceps con goma', tipo: 'reps', fig: 'curlGoma', tip: 'Pisa la goma y sujeta los extremos con las palmas hacia delante. Sube las manos doblando solo los codos, pegados al cuerpo, y baja despacio.' },
+  superman:     { n: 'Superman', tipo: 'reps', fig: 'superman', tip: 'Boca abajo con los brazos estirados al frente. Despega a la vez brazos, pecho y piernas unos centímetros del suelo, aguanta 2 segundos y baja. Fortalece la zona lumbar.' },
+  pallofGoma:   { n: 'Press Pallof con goma', tipo: 'reps', fig: 'pallof', tip: 'Ata la goma a algo firme a la altura del pecho (pata de una mesa pesada, barandilla o una puerta cerrada con la goma pillada). De lado, estira los brazos al frente sin dejar que el tronco gire. Por lado.' },
+  jacks:        { n: 'Saltos de tijera', tipo: 'seg', fig: 'jacks', tip: 'Salta abriendo piernas y brazos a la vez y vuelve a cerrar. Si no quieres saltar (vecinos, rodillas), da un paso al lado cada vez en lugar de saltar.' },
   intervalos:   { n: 'Intervalos', tipo: 'hiit', fig: 'correr', tip: 'En bici, remo, comba o sprints. Pulsa el botón para abrir el temporizador con la configuración de tu nivel.' }
 };
 for (const id in ILUS) EJ[id].img = 'img/' + ILUS[id] + '.webp';
@@ -665,9 +715,35 @@ const RUTINAS = [
     T('deadbug', '3x40 s', 20), T('toqueHombros', '3x40 s', 20), T('rkc', '3x40 s', 20),
     T('piernas', '3x40 s', 20), T('encogInv', '3x40 s', 20), T('flutter', '3x40 s', 20),
     T('bicicleta', '2x40 s', 20), T('hipDips', '2x40 s', 20), T('giroRuso', '2x40 s', 20),
-    T('cobra', '1x60 s', 0), T('nino', '1x60 s', 0) ]}
+    T('cobra', '1x60 s', 0), T('nino', '1x60 s', 0) ]},
+  { nombre: 'Casa A · Piernas y tirón', casa: true, desc: 'Solo con tu cuerpo y la goma elástica. Piernas, espalda con la goma y core. Sube de versión cuando completes todas las series con buena técnica.', ej: [
+    [['sentadillaPC','sentadillaGoma','sentadillaSalto'], ['3x15','4x15','4x12'], 60],
+    [['remoGoma','remoGoma','remoInclGoma'], ['3x12','4x12','4x15'], 60],
+    [['puente','puenteUna','puenteUna'], ['3x15','3x12','4x12'], 60],
+    [['zancadaPC','zancadaPC','bulgara'], ['2x10','3x12','3x10'], 60],
+    [['aperturasGoma','aperturasGoma','aperturasGoma'], ['3x15','3x20','4x20'], 45],
+    [['curlGoma','curlGoma','curlGoma'], ['2x12','3x15','3x15'], 45],
+    [['deadbug','deadbug','hollow'], ['3x8','3x12','3x30 s'], 45] ]},
+  { nombre: 'Casa B · Empuje y bisagra', casa: true, desc: 'Flexiones, hombros y fondos con tu cuerpo, peso muerto con la goma y core contra la rotación.', ej: [
+    [['flexionInclinada','flexion','flexionDecl'], ['3x8','4x10','4x12'], 90],
+    [['pesoMuertoGoma','pesoMuertoGoma','pesoMuertoGoma'], ['3x12','4x12','4x15'], 60],
+    [['pressGoma','pressGoma','pica'], ['3x12','4x12','4x8'], 60],
+    [['fondosSilla','fondosSilla','fondosSilla'], ['3x8','3x12','4x12'], 60],
+    [['superman','superman','superman'], ['3x10','3x12','3x15'], 45],
+    [['plancha','pallofGoma','pallofGoma'], ['3x30 s','3x10','3x12'], 45],
+    [['planchaLat','planchaLat','planchaLat'], ['2x20 s','3x30 s','3x45 s'], 30] ]},
+  { nombre: 'Casa C · Circuito quema grasa', casa: true, desc: 'Haz los ejercicios seguidos con 20 s de descanso entre ellos y repite el circuito. Mucho gasto en poco tiempo, sin material salvo la goma.', ej: [
+    [['jacks','jacks','jacks'], ['3x30 s','4x40 s','4x40 s'], 20],
+    [['sentadillaPC','sentadillaSalto','sentadillaSalto'], ['3x15','4x12','4x15'], 20],
+    [['escalador','escalador','escalador'], ['3x20 s','4x30 s','4x40 s'], 20],
+    [['flexionInclinada','flexion','flexion'], ['3x8','4x10','4x12'], 20],
+    [['remoGoma','remoGoma','remoGoma'], ['3x12','4x15','4x15'], 20],
+    [['burpee','burpee','burpee'], ['3x6','4x8','4x10'], 20],
+    [['bicicleta','bicicleta','bicicleta'], ['3x20','4x20','4x30'], 60] ]}
 ];
-const PLAN = RUTINAS.filter(r => !r.extra).length;
+const CASA = RUTINAS.map((r, i) => r.casa ? i : -1).filter(i => i >= 0);
+const planLista = () => st.diasSemana === 'casa' ? CASA : st.diasSemana === 4 ? [0, 1, 2, 3] : [0, 1, 2];
+const esPlan = i => planLista().includes(i);
 const PRESET_HIIT = [[20,40,6],[30,30,8],[40,20,10]];
 
 const st = Object.assign({ nivel: 0, dia: 0, hechos: {}, sesiones: [], logs: {}, variante: {} }, store.get('cf_estado', {}));
@@ -676,12 +752,17 @@ if (st.dia >= RUTINAS.length) st.dia = 0;
 st.diasSemana = st.diasSemana || 3;
 const guardarSt = () => store.set('cf_estado', st);
 $('dSem').value = st.diasSemana;
-$('dSem').onchange = () => { st.diasSemana = +$('dSem').value; guardarSt(); };
+$('dSem').onchange = () => {
+  const v = $('dSem').value; st.diasSemana = v === 'casa' ? 'casa' : +v;
+  if (!esPlan(st.dia)){ st.dia = planLista()[0]; st.planDia = st.dia; $('dia').value = st.dia; abierto = null; }
+  guardarSt(); pintarRutina();
+};
 {
   const g1 = document.createElement('optgroup'); g1.label = 'Plan semanal';
   const g2 = document.createElement('optgroup'); g2.label = 'Rutinas especiales';
-  RUTINAS.forEach((r, i) => (r.extra ? g2 : g1).append(new Option(r.nombre, i)));
-  $('dia').append(g1, g2);
+  const g3 = document.createElement('optgroup'); g3.label = 'En casa (cuerpo + goma)';
+  RUTINAS.forEach((r, i) => (r.extra ? g2 : r.casa ? g3 : g1).append(new Option(r.nombre, i)));
+  $('dia').append(g1, g3, g2);
 }
 $('nivel').value = st.nivel; $('dia').value = st.dia; $('tNivel').value = st.nivel;
 
@@ -816,12 +897,13 @@ $('nivel').onchange = () => {
   // Al cambiar de nivel, cada ejercicio vuelve a la versión de ese nivel
   st.variante = {}; guardarSt(); pintarRutina();
 };
-$('dia').onchange = () => { if (!RUTINAS[st.dia].extra) st.planDia = st.dia; st.dia = +$('dia').value; abierto = null; guardarSt(); pintarRutina(); };
+$('dia').onchange = () => { if (esPlan(st.dia)) st.planDia = st.dia; st.dia = +$('dia').value; abierto = null; guardarSt(); pintarRutina(); };
 $('btnFin').onclick = () => {
   st.sesiones.push(new Date().toISOString());
   st.hechos['d' + st.dia] = [];
-  if (RUTINAS[st.dia].extra) st.dia = st.planDia || 0;
-  else st.dia = (st.dia + 1) % (st.diasSemana === 4 ? 4 : 3);
+  const lista = planLista();
+  if (!esPlan(st.dia)) st.dia = lista.includes(st.planDia) ? st.planDia : lista[0];
+  else st.dia = lista[(lista.indexOf(st.dia) + 1) % lista.length];
   st.planDia = st.dia; $('dia').value = st.dia; abierto = null;
   guardarSt(); vibrar([60, 60, 60]); pintarRutina();
   $('racha').textContent = '¡Buen trabajo! ' + $('racha').textContent;
@@ -834,7 +916,7 @@ function pintarTablas(){
   const nv = +$('tNivel').value, cont = $('tablasLista'); cont.innerHTML = '';
   RUTINAS.forEach((r, ri) => {
     const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<h2>' + esc(r.nombre) + (r.extra ? '<span class="tag">especial</span>' : '<span class="tag">plan semanal</span>') + '</h2><p class="mut" style="margin-top:0">' + esc(r.desc) + '</p>';
+    c.innerHTML = '<h2>' + esc(r.nombre) + (r.extra ? '<span class="tag">especial</span>' : r.casa ? '<span class="tag">en casa</span>' : '<span class="tag">gimnasio</span>') + '</h2><p class="mut" style="margin-top:0">' + esc(r.desc) + '</p>';
     const tb = document.createElement('table'); tb.className = 'tabla';
     tb.innerHTML = '<thead><tr><th>Ejercicio</th><th>Series × reps</th><th>Descanso</th></tr></thead>';
     const body = document.createElement('tbody');
@@ -848,7 +930,7 @@ function pintarTablas(){
     tb.append(body); c.append(tb);
     const b = document.createElement('button'); b.textContent = 'Entrenar esta rutina'; b.style.cssText = 'width:100%;margin-top:12px';
     b.onclick = () => {
-      if (!RUTINAS[st.dia].extra) st.planDia = st.dia;
+      if (esPlan(st.dia)) st.planDia = st.dia;
       st.dia = ri; st.nivel = nv; st.variante = {}; $('dia').value = ri; $('nivel').value = nv; abierto = null; guardarSt(); pintarRutina(); irA('hoy');
     };
     c.append(b);
@@ -868,7 +950,12 @@ const CAT = {
         ['renegade','Mancuernas'],['planchaLat',SM],['copenhague','Banco'],['planchaLatTrac','Polea o banda'],['deadbug',SM],['deadbugBanda','Banda elástica'],
         ['birdDog',SM],['oso',SM],['pallof','Polea o banda'],['lenador','Polea'],['landmine','Barra anclada'],['granjeroUni','Mancuerna o kettlebell'],['turco','Kettlebell']]
 };
-let catSel = 'sin';
+const PC = 'Peso corporal', GO = 'Goma elástica';
+CAT.casa = [['sentadillaPC',PC],['sentadillaGoma',GO],['sentadillaSalto',PC],['zancadaPC',PC],['bulgara',PC + ' + sofá o silla'],['puente',PC],['puenteUna',PC],
+  ['pesoMuertoGoma',GO],['flexionInclinada',PC + ' + sofá'],['flexion',PC],['flexionDecl',PC + ' + sofá'],['pica',PC],['pressGoma',GO],['fondosSilla','Silla firme'],
+  ['remoGoma',GO],['remoInclGoma',GO],['aperturasGoma',GO],['curlGoma',GO],['superman',PC],['pallofGoma','Goma atada a algo firme'],['plancha',PC],['planchaLat',PC],
+  ['deadbug',PC],['hollow',PC],['birdDog',PC],['bicicleta',PC],['encogInv',PC],['jacks',PC],['escalador',PC],['burpee',PC]];
+let catSel = 'casa';
 function pintarCatalogo(){
   const ul = $('catLista'); ul.innerHTML = '';
   CAT[catSel].forEach(([id, mat], i) => {
