@@ -96,6 +96,7 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
 .tabla img.ilus{width:44px;height:33px;border-radius:8px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) img.ilus{filter:brightness(.92)}}
 @media (max-width:400px){.tabla{font-size:13px}.tabla td,.tabla th{padding:8px 3px}.tabla th{letter-spacing:0}}
+ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ac);padding:16px 0 6px;border-top:0}
 .hid{display:none!important}
 @media (prefers-reduced-motion:reduce){.exh .chev{transition:none}}
 </style>
@@ -122,7 +123,7 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
       <div><label for="nivel">Nivel</label>
       <select id="nivel"><option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select></div>
       <div><label for="dSem">Plan</label>
-      <select id="dSem"><option value="3">Gimnasio 3 días</option><option value="4">Gimnasio 4 días</option><option value="casa">En casa 3 días (cuerpo + goma)</option></select></div>
+      <select id="dSem"><option value="3">Gimnasio 3 días</option><option value="4">Gimnasio 4 días</option><option value="casa">En casa 3 días (A, B, C)</option><option value="casa5">En casa 5 días (A a E)</option></select></div>
     </div>
     <label for="dia">Día</label><select id="dia"></select>
     <p class="mut" id="diaDesc"></p>
@@ -136,7 +137,7 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
     <h2>Por qué este plan</h2>
     <p class="mut" style="margin-top:0">Se basa en ejercicios compuestos (sentadilla, peso muerto, dominadas, press, remo, fondos) porque mueven mucho músculo a la vez: gastan más energía y te ayudan a mantener o ganar músculo mientras comes en déficit. Los swings, burpees e intervalos suben el gasto en poco tiempo. El core se trabaja con ejercicios exigentes (rueda, elevaciones colgado, Pallof) que fortalecen y marcan cuando baja la grasa.</p>
     <p class="mut">Sube de versión cuando completes todas las series con buena técnica: por ejemplo, dominadas asistidas → negativas → dominadas completas. Camina 7.000–10.000 pasos al día.</p>
-    <p class="mut">¿Entrenas en casa? Elige «En casa 3 días» en Plan: rutinas A, B y C solo con tu cuerpo y una goma elástica. Con la goma, para subir la dificultad cógela más corta o dóblala.</p>
+    <p class="mut">¿Entrenas en casa? Elige «En casa» en Plan: con 3 días rotan A, B y C; con 5 días se añaden D (glúteos y piernas) y E (torso con goma). Tienes además «Core con goma» y «Cardio sin saltos» como días extra. Con la goma, para subir la dificultad cógela más corta o dóblala.</p>
   </div>
   <div class="card">
     <h2>Recordatorios</h2>
@@ -163,7 +164,7 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
     <h2>Catálogo de ejercicios</h2>
     <p class="mut" style="margin-top:0">«En casa» reúne ejercicios de todo el cuerpo con tu peso y una goma elástica. Las otras dos listas son lo mejor para abdomen y core. Toca uno para ver cómo se hace.</p>
     <div class="chips" id="catFiltro">
-      <button data-c="casa" class="on">En casa: cuerpo + goma</button><button data-c="sin">Sin material (15)</button><button data-c="top">Los 30 mejores</button>
+      <button data-c="casa" class="on">En casa (cuerpo + goma)</button><button data-c="sin">Sin material (15)</button><button data-c="top">Los 30 mejores</button>
     </div>
     <ul class="ex" id="catLista" style="margin-top:8px"></ul>
   </div>
@@ -482,10 +483,54 @@ const POSES = {
   jacks:       { k: ['50,14 50,25 50,52 48,72 47,94 52,72 53,94 46,38 45,52 54,38 55,52',
                      '50,12 50,23 50,50 42,70 34,92 58,70 66,92 40,16 34,6 60,16 66,6'], seg: 0.6 },
 };
+const PARED = '<line x1="28" y1="8" x2="28" y2="95" stroke="var(--mut)" stroke-width="3" opacity=".5"/>';
+const ESCALON = '<rect x="50" y="80" width="30" height="15" rx="2" fill="var(--mut)" opacity=".35"/>';
+const PUERTA = '<rect x="93" y="6" width="5" height="89" rx="1" fill="var(--mut)" opacity=".35"/>';
+const MESA = '<line x1="48" y1="40" x2="98" y2="40" stroke="var(--mut)" stroke-width="3" stroke-linecap="round"/><line x1="94" y1="40" x2="94" y2="95" stroke="var(--mut)" stroke-width="2" opacity=".6"/>';
+Object.assign(POSES, {
+  sumo:      { k: ['50,14 50,25 50,52 42,72 36,94 58,72 64,94 44,40 50,36 56,40 50,36',
+                   '50,30 50,41 50,64 34,70 32,94 66,70 68,94 44,54 50,50 56,54 50,50'] },
+  wallSit:   { k: ['34,40 34,50 34,72 56,72 56,94 56,72 56,94 38,62 44,72 38,62 44,72',
+                   '34,41 34,51 34,72 56,72 56,94 56,72 56,94 38,62 44,72 38,62 44,72'], seg: 3, extra: PARED },
+  zLat:      { k: ['50,14 50,25 50,52 47,72 46,94 53,72 54,94 46,38 45,52 54,38 55,52',
+                   '40,26 40,37 40,60 30,74 26,94 54,76 70,94 46,48 52,54 34,48 28,54'] },
+  stepUp:    { k: ['46,22 46,33 46,56 60,64 60,80 46,74 44,94 47,44 48,56 45,44 44,56',
+                   '60,6 60,17 60,42 61,61 60,80 54,58 50,72 61,28 62,40 59,28 58,40'], seg: 1.4, extra: ESCALON },
+  talones:   { k: [DE_PIE, '50,10 50,21 50,48 51,68 50,90 49,68 50,90 50,34 51,47 50,34 49,47'], seg: 0.9 },
+  kickback:  { k: ['80,56 72,62 42,62 42,92 22,92 42,92 22,92 72,77 72,92 72,77 72,92',
+                   '80,56 72,62 42,62 42,92 22,92 28,56 12,48 72,77 72,92 72,77 72,92'], tools: [['banda', 6, 'j10']] },
+  monster:   { k: ['50,22 50,33 50,58 43,74 40,94 57,74 60,94 46,44 50,52 54,44 50,52',
+                   '48,22 48,33 48,58 38,74 32,94 56,74 60,94 44,44 48,52 52,44 48,52'], tools: [['banda', 3, 'j5']] },
+  almeja:    { k: ['18,80 28,84 52,88 66,82 78,90 66,82 78,90 18,90 12,84 18,90 12,84',
+                   '18,80 28,84 52,88 64,66 78,88 66,82 78,90 18,90 12,84 18,90 12,84'], tools: [['banda', 3, 'j5']] },
+  pm1:       { k: [DE_PIE, '74,40 66,43 44,50 46,72 46,94 30,48 14,46 66,56 66,68 66,56 66,68'], seg: 1.6 },
+  flexionGoma:{ k: POSES.flexion.k, tools: [['banda', 8, 'j1']] },
+  pressPecho:{ k: ['50,14 50,25 50,52 51,72 50,94 49,72 50,94 42,36 56,32 42,36 56,32',
+                   '50,14 50,25 50,52 51,72 50,94 49,72 50,94 62,30 76,30 62,30 76,30'], tools: [['banda', 8, 'j1']] },
+  lateral:   { k: ['50,14 50,25 50,52 47,72 46,94 53,72 54,94 45,40 44,52 55,40 56,52',
+                   '50,14 50,25 50,52 47,72 46,94 53,72 54,94 37,27 24,26 63,27 76,26'], tools: [['banda', 8, 46, 94], ['banda', 10, 54, 94]] },
+  frontal:   { k: ['50,14 50,25 50,52 51,72 50,94 49,72 50,94 51,40 52,54 49,40 50,54',
+                   '50,14 50,25 50,52 51,72 50,94 49,72 50,94 62,28 74,26 60,28 72,26'], tools: [['banda', 8, 50, 94]] },
+  triceps:   { k: ['50,16 50,27 50,54 51,74 50,94 49,74 50,94 54,12 44,22 52,12 42,22',
+                   '50,16 50,27 50,54 51,74 50,94 49,74 50,94 54,12 56,1 52,12 54,1'], tools: [['banda', 8, 42, 94]] },
+  facePull:  { k: ['50,14 50,25 50,52 51,72 50,94 49,72 50,94 62,30 76,28 62,30 76,28',
+                   '50,14 50,25 50,52 51,72 50,94 49,72 50,94 42,22 56,16 42,22 56,16'], tools: [['banda', 8, 93, 26]], extra: PUERTA },
+  jalonGoma: { k: ['50,16 50,27 50,54 47,74 46,94 53,74 54,94 42,12 44,2 58,12 56,2',
+                   '50,16 50,27 50,54 47,74 46,94 53,74 54,94 32,30 28,16 68,30 72,16'], tools: [['banda', 8, 'j10']] },
+  remoMesa:  { k: ['74,66 66,70 40,82 26,88 12,92 26,88 12,92 68,56 70,42 68,56 70,42',
+                   '74,48 66,53 40,72 26,83 12,92 26,83 12,92 56,46 70,42 56,46 70,42'], extra: MESA },
+  crunch:    { k: ['88,86 78,88 52,88 40,72 30,92 40,72 30,92 84,80 88,84 84,80 88,84',
+                   '80,76 72,82 52,88 40,72 30,92 40,72 30,92 78,72 82,76 78,72 82,76'], seg: 1.2 },
+  navaja:    { k: ['84,88 76,90 50,91 34,91 18,91 34,91 18,91 88,90 98,90 88,90 98,90',
+                   '70,58 64,66 50,90 38,74 26,58 38,74 26,58 56,62 44,58 56,62 44,58'], seg: 1.4 },
+  boxeo:     { k: ['52,16 50,27 48,54 56,74 58,94 42,74 38,94 56,34 58,26 54,36 56,28',
+                   '53,16 51,27 48,54 56,74 58,94 42,74 38,94 64,28 78,26 54,36 56,28'], seg: 0.5 },
+});
 POSES.sentadillaGoma = { k: [SQ_ARRIBA, SQ_ABAJO], tools: [['banda', 8, 50, 94]] };
 POSES.pesoMuertoGoma = { k: POSES.pesomuerto.k, tools: [['banda', 8, 49, 94]] };
 POSES.remoInclGoma = { k: POSES.remoBarra.k, tools: [['banda', 8, 48, 94]] };
 POSES.pressGoma = { k: POSES.pressHombro.k, tools: [['banda', 8, 50, 94]] };
+POSES.thruster = { k: [SQ_ABAJO, POSES.pressHombro.k[1]], tools: [['banda', 8, 50, 94]], seg: 1.4 };
 for (const k in POSES){
   const p = POSES[k];
   p.K = p.k.map(s => s.trim().split(/\s+/).map(q => q.split(',').map(Number)));
@@ -581,7 +626,7 @@ const EJ = {
   pesomuertoC:  { n: 'Peso muerto', tipo: 'kg', fig: 'pesomuertoC', tip: 'Barra sobre la mitad del pie. Coge la barra, pecho alto, espalda recta y empuja el suelo con las piernas hasta quedar de pie. Baja la barra igual. Es el ejercicio que más músculo mueve.' },
   flexion:      { n: 'Flexiones', tipo: 'reps', fig: 'flexion', tip: 'Manos bajo los hombros y cuerpo en línea recta. Baja el pecho casi hasta el suelo con los codos a unos 45°. Si no puedes, apoya las rodillas o las manos en un banco.' },
   pressBanca:   { n: 'Press de banca', tipo: 'kg', fig: 'pressBanca', tip: 'Pies firmes en el suelo y omóplatos juntos. Baja la barra al pecho controlando y empuja hacia arriba. Usa los seguros o pide que te ayuden con pesos altos.' },
-  fondosBanco:  { n: 'Fondos en banco', tipo: 'reps', fig: 'fondosBanco', tip: 'Manos en el borde del banco detrás de ti y piernas estiradas. Baja doblando los codos hacia atrás hasta unos 90° y sube.' },
+  fondosBanco:  { n: 'Fondos en banco', tipo: 'reps', fig: 'fondosBanco', tip: 'Manos en el borde del banco (o de una silla firme) detrás de ti y piernas estiradas. Baja doblando los codos hacia atrás hasta unos 90° y sube.' },
   fondosAsist:  { n: 'Fondos asistidos', tipo: 'reps', fig: 'fondos', tip: 'En la máquina de asistencia o con banda. Inclínate un poco adelante, baja hasta que los hombros queden a la altura de los codos y sube estirando los brazos.' },
   fondos:       { n: 'Fondos en paralelas', tipo: 'reps', fig: 'fondos', tip: 'Brazos estirados sobre las paralelas. Baja hasta que los hombros queden a la altura de los codos y sube. Si haces más de 12, añade peso.' },
   pressHombro:  { n: 'Press de hombros con mancuernas', tipo: 'kg', fig: 'pressHombro', tip: 'De pie y con el abdomen firme. Empuja las mancuernas desde los hombros hasta estirar los brazos sin arquear la espalda.' },
@@ -599,7 +644,7 @@ const EJ = {
   pressInclinado:{ n: 'Press inclinado con mancuernas', tipo: 'kg', fig: 'pressInclinado', tip: 'Banco a 30–45°. Baja las mancuernas a los lados del pecho alto con los codos algo por debajo de los hombros y empuja hasta arriba juntándolas. Trabaja la parte alta del pecho.' },
   cruce:        { n: 'Cruce de poleas', tipo: 'kg', fig: 'cruce', tip: 'Poleas altas, un pie adelante y el tronco un poco inclinado. Con los codos ligeramente flexionados, junta las manos delante y abajo apretando el pecho. Vuelve despacio notando el estiramiento.' },
   fondosPecho:  { n: 'Fondos para pecho', tipo: 'reps', fig: 'fondos', tip: 'En paralelas, inclina el tronco hacia delante y abre un poco los codos: así el trabajo va más al pecho. Baja hasta notar el estiramiento y sube. Usa la máquina asistida si aún no llegas.' },
-  flexionDecl:  { n: 'Flexiones declinadas', tipo: 'reps', fig: 'flexionDecl', tip: 'Pies en un banco y manos en el suelo. Cuerpo recto y baja el pecho hasta casi tocar el suelo. Trabaja la parte alta del pecho y los hombros.' },
+  flexionDecl:  { n: 'Flexiones declinadas', tipo: 'reps', fig: 'flexionDecl', tip: 'Pies en un banco, el sofá o una silla y manos en el suelo. Cuerpo recto y baja el pecho hasta casi tocar el suelo. Trabaja la parte alta del pecho y los hombros.' },
   // ----- Abdomen y core (catálogo y rutina de 30 min) -----
   gatoCamello:  { n: 'Gato-camello (Cat-Cow)', tipo: 'seg', fig: 'cuadrupedia', tip: 'En cuadrupedia, manos bajo los hombros y rodillas bajo las caderas. Alterna despacio arquear la espalda mirando un poco al frente y redondear la columna llevando el ombligo hacia el techo al soltar el aire.' },
   birdDog:      { n: 'Perro de caza (Bird-Dog)', tipo: 'seg', fig: 'birddog', tip: 'Desde cuadrupedia, estira a la vez un brazo hacia delante y la pierna contraria hacia atrás hasta alinearlos con el tronco. Cadera nivelada, sin girar la pelvis, y abdomen apretado. El tiempo es por lado.' },
@@ -655,6 +700,46 @@ const EJ = {
   superman:     { n: 'Superman', tipo: 'reps', fig: 'superman', tip: 'Boca abajo con los brazos estirados al frente. Despega a la vez brazos, pecho y piernas unos centímetros del suelo, aguanta 2 segundos y baja. Fortalece la zona lumbar.' },
   pallofGoma:   { n: 'Press Pallof con goma', tipo: 'reps', fig: 'pallof', tip: 'Ata la goma a algo firme a la altura del pecho (pata de una mesa pesada, barandilla o una puerta cerrada con la goma pillada). De lado, estira los brazos al frente sin dejar que el tronco gire. Por lado.' },
   jacks:        { n: 'Saltos de tijera', tipo: 'seg', fig: 'jacks', tip: 'Salta abriendo piernas y brazos a la vez y vuelve a cerrar. Si no quieres saltar (vecinos, rodillas), da un paso al lado cada vez en lugar de saltar.' },
+  // Piernas y glúteos
+  sentadillaSumo:{ n: 'Sentadilla sumo', tipo: 'reps', fig: 'sumo', tip: 'Pies bastante más abiertos que los hombros y puntas hacia fuera. Baja recto con las rodillas siguiendo la dirección de los pies y sube apretando glúteos. Trabaja más la cara interna del muslo.' },
+  wallSit:      { n: 'Sentadilla isométrica en pared', tipo: 'seg', fig: 'wallSit', tip: 'Espalda apoyada en la pared y baja hasta que las rodillas formen 90°, con las rodillas encima de los tobillos. Aguanta sin apoyar las manos en las piernas.' },
+  zancadaInv:   { n: 'Zancada hacia atrás', tipo: 'reps', fig: 'zancadaPC', tip: 'Da un paso largo hacia atrás y baja hasta que la rodilla casi toque el suelo. Es más suave para las rodillas que la zancada hacia delante. Por pierna.' },
+  zancadaLat:   { n: 'Zancada lateral', tipo: 'reps', fig: 'zLat', tip: 'Da un paso amplio hacia un lado y baja la cadera hacia esa pierna, con la otra estirada y los dos pies mirando al frente. Empuja para volver. Por lado.' },
+  stepUp:       { n: 'Subidas al escalón o a una silla', tipo: 'reps', fig: 'stepUp', tip: 'Apoya todo el pie en un escalón o silla firme y sube empujando con esa pierna, sin impulsarte con la de abajo. Baja despacio. Por pierna. Cuanto más alto el apoyo, más glúteo.' },
+  talones:      { n: 'Elevación de talones (gemelos)', tipo: 'reps', fig: 'talones', tip: 'De pie, sube a la punta de los pies lo más alto que puedas, aguanta 1 segundo y baja despacio. En el borde de un escalón y a una pierna es más duro.' },
+  kickbackGoma: { n: 'Patada de glúteo con goma', tipo: 'reps', fig: 'kickback', tip: 'En cuadrupedia, con la goma sujeta bajo las manos y pasada por la planta de un pie. Empuja ese pie hacia atrás y arriba apretando el glúteo, sin arquear la espalda. Por pierna.' },
+  monsterWalk:  { n: 'Paso lateral con goma (Monster Walk)', tipo: 'reps', fig: 'monster', tip: 'Goma alrededor de las rodillas (o de los tobillos, más duro). En media sentadilla, da pasos laterales sin dejar que las rodillas se junten. Las repeticiones son pasos hacia cada lado.' },
+  almejaGoma:   { n: 'Almeja con goma (Clamshell)', tipo: 'reps', fig: 'almeja', tip: 'Tumbado de lado con las rodillas dobladas y la goma por encima de las rodillas. Con los pies juntos, abre la rodilla de arriba sin girar la cadera hacia atrás. Trabaja el glúteo medio. Por lado.' },
+  buenosDiasGoma:{ n: 'Buenos días con goma', tipo: 'reps', fig: 'pesoMuertoGoma', tip: 'Pisa la goma y pásala por detrás del cuello, apoyada en los hombros. Con las rodillas algo flexionadas, inclina el tronco hacia delante con la espalda recta y vuelve apretando glúteos.' },
+  pm1Pierna:    { n: 'Peso muerto a una pierna', tipo: 'reps', fig: 'pm1', tip: 'De pie sobre una pierna, inclina el tronco hacia delante mientras la otra pierna sube recta hacia atrás, hasta quedar casi en T. Cadera nivelada. Vuelve apretando el glúteo. Por pierna. Para más, pisa la goma.' },
+  zancadaSalto: { n: 'Zancadas con salto', tipo: 'reps', fig: 'zancadaPC', tip: 'Desde la posición de zancada, salta y cambia de pierna en el aire, aterrizando suave en zancada. Muy intenso: cuenta cada aterrizaje.' },
+  // Empuje
+  flexionDiamante:{ n: 'Flexiones diamante', tipo: 'reps', fig: 'flexion', tip: 'Manos juntas bajo el pecho formando un rombo con pulgares e índices. Baja con los codos pegados al cuerpo. Trabajan mucho los tríceps. Con las rodillas apoyadas si aún no llegas.' },
+  flexionAbierta: { n: 'Flexiones con agarre abierto', tipo: 'reps', fig: 'flexion', tip: 'Manos más separadas que los hombros. Baja el pecho entre las manos con el cuerpo recto. Más pecho y menos tríceps que la flexión normal.' },
+  flexionGoma:  { n: 'Flexiones con goma', tipo: 'reps', fig: 'flexionGoma', tip: 'Pasa la goma por la espalda, a la altura de los omóplatos, y sujeta cada extremo bajo una mano. Haz la flexión normal: la goma añade resistencia al subir.' },
+  pressPechoGoma:{ n: 'Press de pecho con goma de pie', tipo: 'reps', fig: 'pressPecho', tip: 'Goma por detrás de la espalda a la altura de las axilas y un extremo en cada mano. Empuja las manos al frente hasta estirar los brazos y vuelve despacio. Un pie adelantado para tener estabilidad.' },
+  lateralGoma:  { n: 'Elevaciones laterales con goma', tipo: 'reps', fig: 'lateral', tip: 'Pisa la goma y sube los brazos hacia los lados hasta la altura de los hombros, con los codos un poco doblados. Baja despacio. Hombro lateral.' },
+  frontalGoma:  { n: 'Elevaciones frontales con goma', tipo: 'reps', fig: 'frontal', tip: 'Pisa la goma y sube los brazos estirados al frente hasta la altura de los hombros, sin balancear el cuerpo. Baja controlando.' },
+  tricepsGoma:  { n: 'Extensión de tríceps con goma', tipo: 'reps', fig: 'triceps', tip: 'Pisa la goma con el pie de atrás y sujeta el otro extremo con las manos detrás de la cabeza. Estira los brazos hacia arriba sin mover los codos y baja despacio.' },
+  // Tirón
+  facePull:     { n: 'Face pull con goma', tipo: 'reps', fig: 'facePull', tip: 'Ata la goma a la altura de la cara (pomo o bisagra de una puerta cerrada). Tira hacia la cara abriendo los codos hacia arriba y hacia fuera, juntando los omóplatos. Muy bueno para hombros sanos y postura.' },
+  jalonGoma:    { n: 'Jalón con goma', tipo: 'reps', fig: 'jalonGoma', tip: 'Sujeta la goma con los brazos estirados por encima de la cabeza, separados algo más que los hombros. Bájala hacia el pecho abriendo los brazos y apretando la espalda, y vuelve arriba despacio.' },
+  remoUnaGoma:  { n: 'Remo a una mano con goma', tipo: 'reps', fig: 'remoInclGoma', tip: 'Pisa la goma con un pie adelantado e inclínate con la espalda recta. Tira con una mano hacia la cadera sin girar el tronco. Por brazo.' },
+  remoMesa:     { n: 'Remo invertido bajo una mesa', tipo: 'reps', fig: 'remoMesa', tip: 'Túmbate bajo una mesa muy firme y pesada, agarra el borde y tira del pecho hacia ella con el cuerpo recto. Con las rodillas dobladas es más fácil. Comprueba antes que la mesa no se vuelca.' },
+  ytw:          { n: 'Y-T-W boca abajo', tipo: 'reps', fig: 'superman', tip: 'Boca abajo, despega los brazos del suelo formando una Y, luego una T y luego una W, apretando los omóplatos 2 segundos en cada letra. Una vuelta completa es una repetición.' },
+  curlMartillo: { n: 'Curl martillo con goma', tipo: 'reps', fig: 'curlGoma', tip: 'Como el curl con goma, pero con las palmas mirándose. Trabaja también el antebrazo.' },
+  // Core
+  crunch:       { n: 'Encogimiento abdominal (crunch)', tipo: 'reps', fig: 'crunch', tip: 'Boca arriba con las rodillas dobladas. Despega los hombros del suelo acercando las costillas a la cadera, sin tirar del cuello, y baja despacio.' },
+  toquesTalon:  { n: 'Toques de talón', tipo: 'reps', fig: 'crunch', tip: 'Boca arriba con rodillas dobladas y hombros un poco despegados. Inclínate a un lado y a otro tocando cada talón con la mano. Trabaja los oblicuos. Cada toque cuenta.' },
+  navaja:       { n: 'Navaja (V-Ups)', tipo: 'reps', fig: 'navaja', tip: 'Tumbado estirado, sube a la vez piernas y tronco intentando tocar los pies con las manos y baja controlando. Si cuesta, dobla las rodillas.' },
+  spiderman:    { n: 'Plancha Spiderman', tipo: 'reps', fig: 'escalador', tip: 'En plancha alta, lleva una rodilla hacia el codo del mismo lado por fuera, vuelve y cambia. Despacio y sin subir la cadera. Cada lado cuenta.' },
+  lenadorGoma:  { n: 'Leñador con goma', tipo: 'reps', fig: 'pallof', tip: 'Pisa un extremo de la goma con el pie y agarra el otro con las dos manos junto a esa cadera. Llévalo en diagonal hasta por encima del hombro contrario girando el tronco y pivotando el pie. Por lado.' },
+  escaladorCruz:{ n: 'Escaladores cruzados', tipo: 'seg', fig: 'escalador', tip: 'Como los escaladores, pero llevando cada rodilla hacia el codo contrario. Más oblicuos. Hazlo despacio si quieres que sea sin impacto.' },
+  // Cardio
+  rodillasAltas:{ n: 'Rodillas altas', tipo: 'seg', fig: 'correr', tip: 'Corre en el sitio subiendo las rodillas a la altura de la cadera y moviendo los brazos. Sin saltos: marcha rápida subiendo mucho las rodillas.' },
+  skaters:      { n: 'Saltos de patinador', tipo: 'reps', fig: 'zLat', tip: 'Salta de lado de un pie al otro, como un patinador, cruzando la pierna libre por detrás. Aterriza suave. Cada salto cuenta.' },
+  boxeo:        { n: 'Boxeo de sombra', tipo: 'seg', fig: 'boxeo', tip: 'En guardia, con las manos a la altura de la cara, lanza golpes rápidos alternando y moviendo los pies. Sin impacto y sube mucho el pulso.' },
+  thrusterGoma: { n: 'Sentadilla con press (goma)', tipo: 'reps', fig: 'thruster', tip: 'Pisa la goma con los extremos en los hombros. Baja en sentadilla y al subir empuja la goma por encima de la cabeza en un solo movimiento. Trabaja todo el cuerpo.' },
   intervalos:   { n: 'Intervalos', tipo: 'hiit', fig: 'correr', tip: 'En bici, remo, comba o sprints. Pulsa el botón para abrir el temporizador con la configuración de tu nivel.' }
 };
 for (const id in ILUS) EJ[id].img = 'img/' + ILUS[id] + '.webp';
@@ -716,33 +801,71 @@ const RUTINAS = [
     T('piernas', '3x40 s', 20), T('encogInv', '3x40 s', 20), T('flutter', '3x40 s', 20),
     T('bicicleta', '2x40 s', 20), T('hipDips', '2x40 s', 20), T('giroRuso', '2x40 s', 20),
     T('cobra', '1x60 s', 0), T('nino', '1x60 s', 0) ]},
-  { nombre: 'Casa A · Piernas y tirón', casa: true, desc: 'Solo con tu cuerpo y la goma elástica. Piernas, espalda con la goma y core. Sube de versión cuando completes todas las series con buena técnica.', ej: [
+  { nombre: 'Casa A · Piernas y espalda', casa: true, desc: 'Solo con tu cuerpo y la goma elástica. Piernas, espalda con la goma, bíceps y core. Sube de versión cuando completes todas las series con buena técnica.', ej: [
     [['sentadillaPC','sentadillaGoma','sentadillaSalto'], ['3x15','4x15','4x12'], 60],
     [['remoGoma','remoGoma','remoInclGoma'], ['3x12','4x12','4x15'], 60],
-    [['puente','puenteUna','puenteUna'], ['3x15','3x12','4x12'], 60],
-    [['zancadaPC','zancadaPC','bulgara'], ['2x10','3x12','3x10'], 60],
+    [['zancadaInv','zancadaInv','bulgara'], ['2x10','3x12','3x10'], 60],
+    [['jalonGoma','jalonGoma','jalonGoma'], ['3x12','3x15','4x15'], 45],
+    [['puente','puenteUna','puenteUna'], ['3x15','3x12','4x12'], 45],
     [['aperturasGoma','aperturasGoma','aperturasGoma'], ['3x15','3x20','4x20'], 45],
-    [['curlGoma','curlGoma','curlGoma'], ['2x12','3x15','3x15'], 45],
+    [['curlGoma','curlGoma','curlMartillo'], ['2x12','3x15','3x15'], 45],
     [['deadbug','deadbug','hollow'], ['3x8','3x12','3x30 s'], 45] ]},
-  { nombre: 'Casa B · Empuje y bisagra', casa: true, desc: 'Flexiones, hombros y fondos con tu cuerpo, peso muerto con la goma y core contra la rotación.', ej: [
+  { nombre: 'Casa B · Empuje y bisagra', casa: true, desc: 'Flexiones, hombros y tríceps con tu cuerpo y la goma, bisagra de cadera y core contra la rotación.', ej: [
     [['flexionInclinada','flexion','flexionDecl'], ['3x8','4x10','4x12'], 90],
-    [['pesoMuertoGoma','pesoMuertoGoma','pesoMuertoGoma'], ['3x12','4x12','4x15'], 60],
+    [['pesoMuertoGoma','pesoMuertoGoma','pm1Pierna'], ['3x12','4x12','3x10'], 60],
     [['pressGoma','pressGoma','pica'], ['3x12','4x12','4x8'], 60],
-    [['fondosSilla','fondosSilla','fondosSilla'], ['3x8','3x12','4x12'], 60],
-    [['superman','superman','superman'], ['3x10','3x12','3x15'], 45],
+    [['lateralGoma','lateralGoma','lateralGoma'], ['3x12','3x15','4x15'], 45],
+    [['fondosSilla','fondosSilla','flexionDiamante'], ['3x8','3x12','4x10'], 60],
+    [['superman','ytw','ytw'], ['3x10','3x8','3x10'], 45],
     [['plancha','pallofGoma','pallofGoma'], ['3x30 s','3x10','3x12'], 45],
     [['planchaLat','planchaLat','planchaLat'], ['2x20 s','3x30 s','3x45 s'], 30] ]},
-  { nombre: 'Casa C · Circuito quema grasa', casa: true, desc: 'Haz los ejercicios seguidos con 20 s de descanso entre ellos y repite el circuito. Mucho gasto en poco tiempo, sin material salvo la goma.', ej: [
+  { nombre: 'Casa C · Circuito quema grasa', casa: true, desc: 'Haz los ejercicios seguidos con 20 s de descanso entre ellos y repite el circuito. Mucho gasto en poco tiempo.', ej: [
     [['jacks','jacks','jacks'], ['3x30 s','4x40 s','4x40 s'], 20],
     [['sentadillaPC','sentadillaSalto','sentadillaSalto'], ['3x15','4x12','4x15'], 20],
-    [['escalador','escalador','escalador'], ['3x20 s','4x30 s','4x40 s'], 20],
+    [['escalador','escalador','escaladorCruz'], ['3x20 s','4x30 s','4x40 s'], 20],
     [['flexionInclinada','flexion','flexion'], ['3x8','4x10','4x12'], 20],
-    [['remoGoma','remoGoma','remoGoma'], ['3x12','4x15','4x15'], 20],
+    [['thrusterGoma','thrusterGoma','thrusterGoma'], ['3x10','4x12','4x15'], 20],
+    [['zancadaInv','skaters','zancadaSalto'], ['3x10','4x16','4x12'], 20],
     [['burpee','burpee','burpee'], ['3x6','4x8','4x10'], 20],
-    [['bicicleta','bicicleta','bicicleta'], ['3x20','4x20','4x30'], 60] ]}
+    [['bicicleta','bicicleta','bicicleta'], ['3x20','4x20','4x30'], 60] ]},
+  { nombre: 'Casa D · Glúteos y piernas', casa: true, desc: 'Glúteo mayor y medio, isquios, cuádriceps y gemelos con la goma y tu peso. Notarás el glúteo al día siguiente.', ej: [
+    [['sentadillaSumo','sentadillaSumo','sentadillaSumo'], ['3x15','4x15','4x20'], 60],
+    [['stepUp','stepUp','bulgara'], ['3x10','3x12','4x10'], 60],
+    [['buenosDiasGoma','buenosDiasGoma','pm1Pierna'], ['3x12','4x12','4x10'], 60],
+    [['zancadaLat','zancadaLat','zancadaLat'], ['2x10','3x10','3x12'], 45],
+    [['kickbackGoma','kickbackGoma','kickbackGoma'], ['2x12','3x15','3x15'], 30],
+    [['monsterWalk','monsterWalk','monsterWalk'], ['2x10','3x12','3x15'], 30],
+    [['almejaGoma','almejaGoma','almejaGoma'], ['2x15','3x15','3x20'], 30],
+    [['wallSit','wallSit','wallSit'], ['3x30 s','3x45 s','3x60 s'], 45],
+    [['talones','talones','talones'], ['3x15','3x20','4x20'], 30] ]},
+  { nombre: 'Casa E · Torso con goma', casa: true, desc: 'Pecho, espalda, hombros y brazos con ejercicios distintos a los de A y B, para no repetir siempre lo mismo.', ej: [
+    [['flexionAbierta','flexionGoma','flexionGoma'], ['3x8','4x10','4x12'], 90],
+    [['remoUnaGoma','remoUnaGoma','remoMesa'], ['3x12','4x12','4x10'], 60],
+    [['pressPechoGoma','pressPechoGoma','pressPechoGoma'], ['3x12','3x15','4x15'], 60],
+    [['facePull','facePull','facePull'], ['3x15','3x15','4x15'], 45],
+    [['frontalGoma','frontalGoma','frontalGoma'], ['2x12','3x12','3x15'], 45],
+    [['tricepsGoma','tricepsGoma','tricepsGoma'], ['3x12','3x15','4x15'], 45],
+    [['curlMartillo','curlMartillo','curlMartillo'], ['3x12','3x15','4x15'], 45],
+    [['toqueHombros','toqueHombros','spiderman'], ['3x20 s','3x30 s','3x12'], 30] ]},
+  { nombre: 'Casa · Core con goma', casa: true, desc: 'Abdomen completo: recto, oblicuos y core profundo, con la goma para la rotación. Úsalo como día extra o al final de otra rutina.', ej: [
+    [['crunch','crunch','navaja'], ['3x15','3x20','3x12'], 30],
+    [['encogInv','encogInv','encogInv'], ['3x10','3x12','3x15'], 30],
+    [['toquesTalon','toquesTalon','toquesTalon'], ['3x20','3x30','3x40'], 30],
+    [['lenadorGoma','lenadorGoma','lenadorGoma'], ['2x10','3x12','3x12'], 30],
+    [['giroRuso','giroRuso','giroRuso'], ['3x20','3x30','4x30'], 30],
+    [['birdDog','oso','oso'], ['3x30 s','3x30 s','3x45 s'], 30],
+    [['planchaLat','planchaLat','hipDips'], ['2x20 s','3x30 s','3x40 s'], 30] ]},
+  { nombre: 'Casa · Cardio sin saltos (para piso)', casa: true, desc: 'Sube el pulso sin hacer ruido ni impacto: ideal para un piso con vecinos o si te molestan las rodillas. 30 s de trabajo y 20 s de descanso, y repite.', ej: [
+    [['boxeo','boxeo','boxeo'], ['3x30 s','4x30 s','4x40 s'], 20],
+    [['sentadillaPC','sentadillaPC','thrusterGoma'], ['3x12','4x15','4x15'], 20],
+    [['rodillasAltas','rodillasAltas','rodillasAltas'], ['3x30 s','4x30 s','4x40 s'], 20],
+    [['zancadaInv','zancadaInv','zancadaInv'], ['3x10','4x12','4x12'], 20],
+    [['escaladorCruz','escaladorCruz','escaladorCruz'], ['3x20 s','4x30 s','4x40 s'], 20],
+    [['toqueHombros','toqueHombros','toqueHombros'], ['3x20 s','4x30 s','4x40 s'], 20],
+    [['crunch','crunch','crunch'], ['3x15','4x20','4x25'], 60] ]}
 ];
 const CASA = RUTINAS.map((r, i) => r.casa ? i : -1).filter(i => i >= 0);
-const planLista = () => st.diasSemana === 'casa' ? CASA : st.diasSemana === 4 ? [0, 1, 2, 3] : [0, 1, 2];
+const planLista = () => st.diasSemana === 'casa' ? CASA.slice(0, 3) : st.diasSemana === 'casa5' ? CASA.slice(0, 5) : st.diasSemana === 4 ? [0, 1, 2, 3] : [0, 1, 2];
 const esPlan = i => planLista().includes(i);
 const PRESET_HIIT = [[20,40,6],[30,30,8],[40,20,10]];
 
@@ -753,7 +876,7 @@ st.diasSemana = st.diasSemana || 3;
 const guardarSt = () => store.set('cf_estado', st);
 $('dSem').value = st.diasSemana;
 $('dSem').onchange = () => {
-  const v = $('dSem').value; st.diasSemana = v === 'casa' ? 'casa' : +v;
+  const v = $('dSem').value; st.diasSemana = v.startsWith('casa') ? v : +v;
   if (!esPlan(st.dia)){ st.dia = planLista()[0]; st.planDia = st.dia; $('dia').value = st.dia; abierto = null; }
   guardarSt(); pintarRutina();
 };
@@ -951,15 +1074,24 @@ const CAT = {
         ['birdDog',SM],['oso',SM],['pallof','Polea o banda'],['lenador','Polea'],['landmine','Barra anclada'],['granjeroUni','Mancuerna o kettlebell'],['turco','Kettlebell']]
 };
 const PC = 'Peso corporal', GO = 'Goma elástica';
-CAT.casa = [['sentadillaPC',PC],['sentadillaGoma',GO],['sentadillaSalto',PC],['zancadaPC',PC],['bulgara',PC + ' + sofá o silla'],['puente',PC],['puenteUna',PC],
-  ['pesoMuertoGoma',GO],['flexionInclinada',PC + ' + sofá'],['flexion',PC],['flexionDecl',PC + ' + sofá'],['pica',PC],['pressGoma',GO],['fondosSilla','Silla firme'],
-  ['remoGoma',GO],['remoInclGoma',GO],['aperturasGoma',GO],['curlGoma',GO],['superman',PC],['pallofGoma','Goma atada a algo firme'],['plancha',PC],['planchaLat',PC],
-  ['deadbug',PC],['hollow',PC],['birdDog',PC],['bicicleta',PC],['encogInv',PC],['jacks',PC],['escalador',PC],['burpee',PC]];
+CAT.casa = [
+  ['#Piernas y glúteos'], ['sentadillaPC',PC],['sentadillaGoma',GO],['sentadillaSumo',PC],['sentadillaSalto',PC],['wallSit',PC + ' + pared'],['zancadaPC',PC],['zancadaInv',PC],
+  ['zancadaLat',PC],['zancadaSalto',PC],['bulgara',PC + ' + sofá o silla'],['stepUp',PC + ' + escalón o silla'],['puente',PC],['puenteUna',PC],['pesoMuertoGoma',GO],
+  ['buenosDiasGoma',GO],['pm1Pierna',PC],['kickbackGoma',GO],['monsterWalk',GO],['almejaGoma',GO],['talones',PC],
+  ['#Pecho, hombros y tríceps'], ['flexionInclinada',PC + ' + sofá'],['flexion',PC],['flexionAbierta',PC],['flexionDiamante',PC],['flexionDecl',PC + ' + sofá'],['flexionGoma',GO],
+  ['pica',PC],['pressPechoGoma',GO],['pressGoma',GO],['lateralGoma',GO],['frontalGoma',GO],['fondosSilla','Silla firme'],['tricepsGoma',GO],
+  ['#Espalda y bíceps'], ['remoGoma',GO],['remoInclGoma',GO],['remoUnaGoma',GO],['jalonGoma',GO],['aperturasGoma',GO],['facePull','Goma atada a una puerta'],
+  ['remoMesa',PC + ' + mesa muy firme'],['superman',PC],['ytw',PC],['curlGoma',GO],['curlMartillo',GO],
+  ['#Abdomen y core'], ['plancha',PC],['planchaLat',PC],['deadbug',PC],['hollow',PC],['birdDog',PC],['oso',PC],['crunch',PC],['encogInv',PC],['bicicleta',PC],
+  ['toquesTalon',PC],['giroRuso',PC],['navaja',PC],['toqueHombros',PC],['spiderman',PC],['pallofGoma','Goma atada a algo firme'],['lenadorGoma',GO],
+  ['#Cardio'], ['jacks',PC],['rodillasAltas',PC],['boxeo',PC],['escalador',PC],['escaladorCruz',PC],['skaters',PC],['burpee',PC],['thrusterGoma',GO]];
 let catSel = 'casa';
 function pintarCatalogo(){
   const ul = $('catLista'); ul.innerHTML = '';
-  CAT[catSel].forEach(([id, mat], i) => {
-    const e = EJ[id], li = document.createElement('li');
+  let n = 0;
+  CAT[catSel].forEach(([id, mat]) => {
+    if (id[0] === '#'){ const h = document.createElement('li'); h.className = 'grupo'; h.textContent = id.slice(1); ul.append(h); return; }
+    const e = EJ[id], li = document.createElement('li'), i = n++;
     const head = document.createElement('div'); head.className = 'exh';
     const t = document.createElement('div'); t.className = 't';
     t.innerHTML = '<div class="nm">' + (i + 1) + '. ' + esc(e.n) + '</div><div class="mut">' + esc(mat) + '</div>';
