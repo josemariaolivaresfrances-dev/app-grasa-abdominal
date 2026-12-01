@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi panel</title>
+<meta name="description" content="Acceso rápido a todos mis proyectos">
+<meta name="theme-color" content="#10182a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi panel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#10182a; --card:#1b2540; --line:#2c3a5e; --text:#f3f6ff; --muted:#9aa8c7;
+    --accent:#ffb648; --danger:#ff6b7d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+  .wrap{max-width:720px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+  h1{font-size:26px;margin:0}
+  .hola{color:var(--muted);margin:2px 0 0;font-size:15px}
+  h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:26px 4px 10px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media (min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .tile{position:relative;display:flex;flex-direction:column;justify-content:space-between;
+    min-height:132px;padding:16px;border-radius:22px;border:0;text-align:left;cursor:pointer;
+    color:#10182a;font:inherit;text-decoration:none;box-shadow:0 6px 18px rgba(0,0,0,.25);
+    transition:transform .12s}
+  .tile:active{transform:scale(.96)}
+  .tile .emo{font-size:40px;line-height:1}
+  .tile .name{font-size:18px;font-weight:700;line-height:1.2;margin-top:12px;overflow-wrap:anywhere}
+  .tile .sub{font-size:13px;opacity:.75;margin-top:2px}
+  .tile.falta{outline:3px dashed rgba(255,255,255,.7);outline-offset:-6px}
+  .tile .badge{position:absolute;top:10px;right:10px;background:#10182a;color:#fff;font-size:11px;
+    font-weight:700;padding:4px 8px;border-radius:99px}
+  .editing .tile::after{content:"✏️";position:absolute;top:10px;right:10px;font-size:20px;
+    background:rgba(255,255,255,.85);border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+  .editing .tile .badge{display:none}
+  .add{background:transparent;border:2px dashed var(--line);color:var(--muted);box-shadow:none;align-items:center;justify-content:center;text-align:center}
+  .add .emo{font-size:34px}
+  .btn{border:0;border-radius:14px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;
+    background:var(--card);color:var(--text);border:1px solid var(--line)}
+  .btn.main{background:var(--accent);color:#10182a;border-color:var(--accent)}
+  .btn.danger{background:transparent;color:var(--danger);border-color:var(--danger)}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);
+    background:linear-gradient(transparent,var(--bg) 30%);display:flex;justify-content:center;gap:10px}
+  .bar .btn{flex:1;max-width:240px;padding:14px}
+  .aviso{background:#2a2140;border:1px solid #5b4a8a;border-radius:16px;padding:12px 14px;margin:14px 0 0;font-size:15px;line-height:1.4}
+  dialog{border:0;border-radius:22px;padding:0;background:var(--card);color:var(--text);
+    width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
+  dialog::backdrop{background:rgba(5,8,16,.7)}
+  .dlg{padding:20px;display:flex;flex-direction:column;gap:14px}
+  .dlg h3{margin:0;font-size:20px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+  input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--bg);border:1px solid var(--line);
+    border-radius:12px;padding:12px;width:100%}
+  textarea{min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
+  .colors{display:flex;flex-wrap:wrap;gap:10px}
+  .colors button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+  .colors button.on{border-color:#fff}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row .btn{flex:1}
+  .small{font-size:13px;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mi panel</h1>
+      <p class="hola" id="hola">Hola, Jose</p>
+    </div>
+    <button class="btn" id="menuBtn" aria-label="Copia de seguridad">⚙️</button>
+  </header>
+  <div id="avisos"></div>
+  <main id="main"></main>
+</div>
+
+<div class="bar">
+  <button class="btn" id="editBtn">✏️ Editar</button>
+  <button class="btn main" id="addBtn">➕ Añadir</button>
+</div>
+
+<dialog id="dlgEdit">
+  <form class="dlg" method="dialog" id="formEdit">
+    <h3 id="editTitle">Editar</h3>
+    <label>Nombre<input id="fName" required maxlength="40" placeholder="Ej.: Gastro OS"></label>
+    <label>Enlace (pega aquí la dirección)<input id="fUrl" inputmode="url" placeholder="https://…"></label>
+    <div class="row">
+      <label style="flex:0 0 96px">Icono<input id="fEmo" maxlength="4" placeholder="⭐"></label>
+      <label style="flex:1">Grupo<select id="fGroup"></select></label>
+    </div>
+    <label>Nota corta (opcional)<input id="fSub" maxlength="40" placeholder="Ej.: AI Studio"></label>
+    <div><p class="small" style="margin-bottom:8px">Color</p><div class="colors" id="fColors"></div></div>
+    <div class="row" id="moveRow">
+      <button type="button" class="btn" id="upBtn">⬆️ Subir</button>
+      <button type="button" class="btn" id="downBtn">⬇️ Bajar</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn danger" id="delBtn">🗑️ Borrar</button>
+      <button type="button" class="btn" id="cancelBtn">Cancelar</button>
+      <button type="submit" class="btn main">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgMenu">
+  <div class="dlg">
+    <h3>Copia de seguridad</h3>
+    <p class="small">Tus botones se guardan en este móvil. Copia este texto y guárdalo (por ejemplo en una nota) para pasarlo a otro móvil o recuperarlo.</p>
+    <textarea id="backup"></textarea>
+    <div class="row">
+      <button type="button" class="btn" id="copyBtn">📋 Copiar</button>
+      <button type="button" class="btn main" id="importBtn">📥 Cargar este texto</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn danger" id="resetBtn">Volver a los botones iniciales</button>
+      <button type="button" class="btn" id="closeMenu">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const KEY = 'mi-panel-v1';
+const GROUPS = ['Mis proyectos', 'Herramientas'];
+const COLORS = ['#ffb648','#5ad1a4','#6aa8ff','#ff7a8a','#c79bff','#ffe066','#7fe0f0','#f5f7ff'];
+const DEFAULTS = [
+  {name:'Gastro OS', sub:'Cocina y escandallos', emo:'🍽️', color:'#ffb648', group:'Mis proyectos',
+   url:'https://aistudio.google.com/apps/97ac17e9-206a-482c-94ad-e6ff2c9b2a02'},
+  {name:'Core Fit', sub:'Gym y abdomen', emo:'💪', color:'#5ad1a4', group:'Mis proyectos',
+   url:'https://josemariaolivaresfrances-dev.github.io/app-grasa-abdominal/'},
+  {name:'Podcast para dormir', sub:'Historias para dormir', emo:'🌙', color:'#c79bff', group:'Mis proyectos', url:''},
+  {name:'Claude', sub:'Mis proyectos con Claude', emo:'🤖', color:'#f5f7ff', group:'Herramientas', url:'https://claude.ai/'},
+  {name:'AI Studio', sub:'Mis apps de Google', emo:'✨', color:'#6aa8ff', group:'Herramientas', url:'https://aistudio.google.com/apps'},
+  {name:'Gemini', sub:'Chat de Google', emo:'💬', color:'#7fe0f0', group:'Herramientas', url:'https://gemini.google.com/'},
+  {name:'GitHub', sub:'Mis repositorios', emo:'🐙', color:'#ffe066', group:'Herramientas',
+   url:'https://github.com/josemariaolivaresfrances-dev?tab=repositories'}
+];
+
+const $ = id => document.getElementById(id);
+let items = load();
+let editing = false;
+let current = -1;   // índice que se está editando (-1 = nuevo)
+let pickColor = COLORS[0];
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const v = JSON.parse(raw); if(Array.isArray(v)) return v; }
+  }catch(e){}
+  return DEFAULTS.map(x => ({...x}));
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(items)); }catch(e){} }
+
+function cleanUrl(u){
+  u = (u||'').trim();
+  if(!u) return '';
+  if(!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  return u;
+}
+function el(tag, props, kids){
+  const n = document.createElement(tag);
+  Object.assign(n, props||{});
+  (kids||[]).forEach(k => n.append(k));
+  return n;
+}
+
+function render(){
+  const main = $('main');
+  main.textContent = '';
+  document.body.classList.toggle('editing', editing);
+  $('editBtn').textContent = editing ? '✅ Listo' : '✏️ Editar';
+
+  const faltan = items.filter(i => !i.url).length;
+  $('avisos').textContent = '';
+  if(faltan && !editing){
+    $('avisos').append(el('p',{className:'aviso',
+      textContent:`Falta el enlace de ${faltan === 1 ? '1 botón' : faltan + ' botones'} (los de borde discontinuo). Tócalo y pega su dirección.`}));
+  }
+
+  const groups = [...new Set([...GROUPS, ...items.map(i => i.group || GROUPS[0])])];
+  groups.forEach(g => {
+    const list = items.map((it,idx) => ({it,idx})).filter(x => (x.it.group||GROUPS[0]) === g);
+    if(!list.length && !(editing && g === GROUPS[0])) return;
+    main.append(el('h2',{textContent:g}));
+    const grid = el('div',{className:'grid'});
+    list.forEach(({it,idx}) => {
+      const open = it.url && !editing;
+      const t = el(open ? 'a' : 'button', {className:'tile' + (it.url ? '' : ' falta')});
+      t.style.background = it.color || COLORS[0];
+      if(open){ t.href = it.url; t.target = '_blank'; t.rel = 'noopener'; }
+      else { t.type = 'button'; t.onclick = () => openEdit(idx); }
+      t.append(el('span',{className:'emo',textContent:it.emo || '⭐'}));
+      const txt = el('div',{},[el('div',{className:'name',textContent:it.name})]);
+      if(it.sub) txt.append(el('div',{className:'sub',textContent:it.sub}));
+      t.append(txt);
+      if(!it.url) t.append(el('span',{className:'badge',textContent:'Falta enlace'}));
+      grid.append(t);
+    });
+    main.append(grid);
+  });
+}
+
+function openEdit(idx){
+  current = idx;
+  const it = idx >= 0 ? items[idx] : {name:'',url:'',emo:'⭐',sub:'',group:GROUPS[0],color:COLORS[items.length % COLORS.length]};
+  $('editTitle').textContent = idx >= 0 ? 'Editar botón' : 'Nuevo botón';
+  $('fName').value = it.name; $('fUrl').value = it.url; $('fEmo').value = it.emo || '';
+  $('fSub').value = it.sub || '';
+  const sel = $('fGroup'); sel.textContent = '';
+  [...new Set([...GROUPS, ...items.map(i => i.group).filter(Boolean)])]
+    .forEach(g => sel.append(el('option',{value:g,textContent:g})));
+  sel.value = it.group || GROUPS[0];
+  pickColor = it.color || COLORS[0];
+  drawColors();
+  $('delBtn').style.display = idx >= 0 ? '' : 'none';
+  $('moveRow').style.display = idx >= 0 ? '' : 'none';
+  $('dlgEdit').showModal();
+  if(idx >= 0 && !it.url) setTimeout(() => $('fUrl').focus(), 50);
+}
+function drawColors(){
+  const box = $('fColors'); box.textContent = '';
+  COLORS.forEach(c => {
+    const b = el('button',{type:'button',className: c === pickColor ? 'on' : ''});
+    b.style.background = c; b.setAttribute('aria-label','Color ' + c);
+    b.onclick = () => { pickColor = c; drawColors(); };
+    box.append(b);
+  });
+}
+$('formEdit').onsubmit = e => {
+  e.preventDefault();
+  const it = {
+    name: $('fName').value.trim() || 'Sin nombre',
+    url: cleanUrl($('fUrl').value),
+    emo: $('fEmo').value.trim() || '⭐',
+    sub: $('fSub').value.trim(),
+    group: $('fGroup').value,
+    color: pickColor
+  };
+  if(current >= 0) items[current] = it; else items.push(it);
+  save(); $('dlgEdit').close(); render();
+};
+$('cancelBtn').onclick = () => $('dlgEdit').close();
+$('delBtn').onclick = () => {
+  if(current < 0) return;
+  if(!confirm('¿Borrar «' + items[current].name + '»?')) return;
+  items.splice(current,1); save(); $('dlgEdit').close(); render();
+};
+function move(dir){
+  // mueve dentro del mismo grupo
+  const g = items[current].group;
+  let j = current + dir;
+  while(j >= 0 && j < items.length && items[j].group !== g) j += dir;
+  if(j < 0 || j >= items.length) return;
+  [items[current], items[j]] = [items[j], items[current]];
+  current = j; save(); render();
+}
+$('upBtn').onclick = () => move(-1);
+$('downBtn').onclick = () => move(1);
+
+$('editBtn').onclick = () => { editing = !editing; render(); };
+$('addBtn').onclick = () => openEdit(-1);
+
+$('menuBtn').onclick = () => { $('backup').value = JSON.stringify(items, null, 1); $('dlgMenu').showModal(); };
+$('closeMenu').onclick = () => $('dlgMenu').close();
+$('copyBtn').onclick = async () => {
+  const t = $('backup');
+  try{ await navigator.clipboard.writeText(t.value); $('copyBtn').textContent = '✅ Copiado'; }
+  catch(e){ t.select(); document.execCommand('copy'); $('copyBtn').textContent = '✅ Copiado'; }
+  setTimeout(() => $('copyBtn').textContent = '📋 Copiar', 1500);
+};
+$('importBtn').onclick = () => {
+  try{
+    const v = JSON.parse($('backup').value);
+    if(!Array.isArray(v) || !v.every(x => x && typeof x.name === 'string')) throw 0;
+    items = v.map(x => ({name:String(x.name), url:cleanUrl(x.url), emo:x.emo||'⭐', sub:x.sub||'', group:x.group||GROUPS[0], color:x.color||COLORS[0]}));
+    save(); $('dlgMenu').close(); render();
+  }catch(e){ alert('Ese texto no es una copia válida del panel.'); }
+};
+$('resetBtn').onclick = () => {
+  if(!confirm('Se perderán tus cambios y volverán los botones iniciales. ¿Seguro?')) return;
+  items = DEFAULTS.map(x => ({...x})); save(); $('dlgMenu').close(); render();
+};
+
+const h = new Date().getHours();
+$('hola').textContent = (h < 6 ? 'Buenas noches' : h < 14 ? 'Buenos días' : h < 21 ? 'Buenas tardes' : 'Buenas noches') + ', Jose';
+
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(() => {});
+</script>
+</body>
+</html>
