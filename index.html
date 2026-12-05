@@ -98,6 +98,26 @@ img.ilus.g{width:100%;max-width:420px;height:auto;aspect-ratio:4/3;margin:0 auto
 @media (max-width:400px){.tabla{font-size:13px}.tabla td,.tabla th{padding:8px 3px}.tabla th{letter-spacing:0}}
 ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--ac);padding:16px 0 6px;border-top:0}
 .hid{display:none!important}
+.chal{background:var(--ac2);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}
+.chal label{display:flex;gap:10px;align-items:center;color:var(--tx);margin:0 0 6px;font-weight:600}
+.chal input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ac)}
+.chal ul{margin:4px 0 0;padding-left:18px}
+.exh.salta .nm{color:var(--mut)}
+#btnVoz{width:100%;margin-bottom:8px;font-size:17px;font-weight:600}
+#voz{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));gap:10px;max-width:640px;margin:auto}
+#voz .top{display:flex;gap:8px;align-items:center}#voz .top button{flex:none;min-width:84px}#voz .top span{flex:1;text-align:center;font-size:14px;color:var(--mut)}
+#vzMain{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;min-height:0}
+#vzFase{font-size:20px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+#vzNombre{font-size:30px;font-weight:800;line-height:1.15;margin:6px 0}
+#vzInfo{font-size:20px;color:var(--tx)}
+#vzReloj{font-size:88px}
+#vzSig{font-size:16px}
+#vzAjuste{display:flex;gap:10px;align-items:center;justify-content:center}
+#vzAjuste button{flex:none;width:72px;height:60px;font-size:28px;padding:0}
+#vzAjuste span{font-size:22px;font-weight:700;min-width:120px;text-align:center}
+#vzBtn{min-height:24vh;font-size:30px;font-weight:800;border-radius:20px}
+#vzBtn.rest{background:var(--ac2);color:var(--tx)}
+#voz .row button{min-height:54px}
 @media (prefers-reduced-motion:reduce){.exh .chev{transition:none}}
 </style>
 </head>
@@ -123,10 +143,20 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
       <div><label for="nivel">Nivel</label>
       <select id="nivel"><option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select></div>
       <div><label for="dSem">Plan</label>
-      <select id="dSem"><option value="3">Gimnasio 3 días</option><option value="4">Gimnasio 4 días</option><option value="casa">En casa 3 días (A, B, C)</option><option value="casa5">En casa 5 días (A a E)</option></select></div>
+      <select id="dSem"><option value="3">Gimnasio 3 días</option><option value="4">Gimnasio 4 días</option><option value="casa">En casa 3 días (A, B, C)</option><option value="casa5">En casa 5 días (A a E)</option><option value="chaleco">Pecho con chaleco (A, B, C)</option></select></div>
     </div>
     <label for="dia">Día</label><select id="dia"></select>
     <p class="mut" id="diaDesc"></p>
+    <div class="chal hid" id="chalBox">
+      <label><input type="checkbox" id="chalDescarga"> Semana de descarga</label>
+      <ul>
+        <li>Cada 4.ª semana descarga: los 3 días con <b>15 kg</b> y sin drop set.</li>
+        <li>Cuando completes el rango alto en todas las series, añade 1 repetición o baja más lento.</li>
+        <li>Si al llegar al Día A aún notas el pecho cargado, hazlo con 20 kg.</li>
+        <li>Deja al menos 48 h entre un día de pecho y el siguiente.</li>
+      </ul>
+    </div>
+    <button id="btnVoz">🔊 Entrenar con voz (sin mirar el móvil)</button>
     <button id="btnGuiadaHoy" class="hid" style="width:100%;margin-bottom:8px">Empezar sesión guiada (30 min)</button>
     <p class="mut">Toca un ejercicio para ver cómo se hace y apuntar tus series.</p>
     <ul class="ex" id="lista"></ul>
@@ -190,7 +220,7 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
   </div>
   <div class="card guia" id="guia">
     <h2>Sesión guiada: abdomen y core 30 min</h2>
-    <p class="mut" style="margin-top:0">Sin material, solo una esterilla. El móvil te va diciendo qué ejercicio toca, cuenta los 40 s de trabajo y 20 s de descanso y avisa cuando cambiar de lado.</p>
+    <p class="mut" style="margin-top:0">Sin material, solo una esterilla. El móvil te va diciendo en voz alta qué ejercicio toca, cuenta los 40 s de trabajo y 20 s de descanso y avisa cuando cambiar de lado.</p>
     <p class="mut" id="gBloque" style="text-align:center;margin-bottom:4px">&nbsp;</p>
     <div id="gFig"></div>
     <div class="nm" id="gNombre">Pulsa Empezar</div>
@@ -315,6 +345,19 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
 </section>
 </main>
 
+<div id="voz" class="hid" role="dialog" aria-label="Entrenamiento guiado por voz">
+  <div class="top"><button class="sec" id="vzSalir">Salir</button><span id="vzProg"></span><button class="sec" id="vzMute">Voz: sí</button></div>
+  <div id="vzMain">
+    <div id="vzFase" class="phase">&nbsp;</div>
+    <div id="vzNombre">&nbsp;</div>
+    <div id="vzInfo">&nbsp;</div>
+    <div id="vzReloj" class="big">&nbsp;</div>
+    <div id="vzSig" class="mut">&nbsp;</div>
+  </div>
+  <div id="vzAjuste" class="hid"><button class="sec" id="vzMenos" aria-label="Una repetición menos">−</button><span id="vzVal"></span><button class="sec" id="vzMas" aria-label="Una repetición más">+</button></div>
+  <button id="vzBtn">Empezar</button>
+  <div class="row"><button class="sec" id="vzAtras">Atrás</button><button class="sec" id="vzPausa">Pausa</button><button class="sec" id="vzRepite">Repetir</button></div>
+</div>
 <div id="descanso" class="hid"><span id="descTxt">Descanso</span><button class="sec" id="descParar">Parar</button></div>
 <nav>
   <button data-s="hoy" class="on"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Rutina</button>
@@ -740,11 +783,22 @@ const EJ = {
   skaters:      { n: 'Saltos de patinador', tipo: 'reps', fig: 'zLat', tip: 'Salta de lado de un pie al otro, como un patinador, cruzando la pierna libre por detrás. Aterriza suave. Cada salto cuenta.' },
   boxeo:        { n: 'Boxeo de sombra', tipo: 'seg', fig: 'boxeo', tip: 'En guardia, con las manos a la altura de la cara, lanza golpes rápidos alternando y moviendo los pies. Sin impacto y sube mucho el pulso.' },
   thrusterGoma: { n: 'Sentadilla con press (goma)', tipo: 'reps', fig: 'thruster', tip: 'Pisa la goma con los extremos en los hombros. Baja en sentadilla y al subir empuja la goma por encima de la cabeza en un solo movimiento. Trabaja todo el cuerpo.' },
+  // ----- Pecho con chaleco lastrado -----
+  flexPiesElev: { n: 'Flexiones con pies elevados', tipo: 'reps', fig: 'flexionDecl', tip: 'Con chaleco. Pies en una silla o el sofá (a unos 40-50 cm) y manos algo más abiertas que los hombros. Cuerpo recto como una tabla, abdomen y glúteos apretados. Baja hasta que el pecho casi toque el suelo, con los codos a unos 45°, y empuja fuerte.' },
+  flexPausa:    { n: 'Flexiones con pausa abajo', tipo: 'reps', aviso: 'Pausa de 2 segundos abajo.', fig: 'flexion', tip: 'Con chaleco. Baja controlando y quédate 2 segundos quieto a un par de centímetros del suelo, sin apoyar el pecho ni relajarte. Luego empuja explosivo. La pausa quita el rebote y hace trabajar más al pecho.' },
+  flexCerrada:  { n: 'Flexiones con agarre cerrado', tipo: 'reps', fig: 'flexion', tip: 'Con chaleco. Manos a la anchura de los hombros o un poco menos y codos pegados al cuerpo. Pecho interno y tríceps. Baja hasta rozar el suelo con el pecho.' },
+  flexPiesElevLenta:{ n: 'Flexiones con pies elevados lentas', tipo: 'reps', aviso: 'Baja en 4 segundos.', fig: 'flexionDecl', tip: 'Con chaleco. Igual que las de pies elevados, pero bajando en 4 segundos (cuenta mentalmente). Sube normal. La bajada lenta es la que más estimula el músculo.' },
+  flexPiesElevCerrada:{ n: 'Flexiones con pies elevados y agarre cerrado', tipo: 'reps', fig: 'flexionDecl', tip: 'Con chaleco. Pies elevados y manos a la anchura de los hombros con los codos pegados. Pecho alto y tríceps.' },
+  picaElev:     { n: 'Flexiones en pica con pies elevados', tipo: 'reps', fig: 'pica', tip: 'Pies en una silla y manos en el suelo, cadera alta formando una V invertida. Baja la cabeza hacia el suelo delante de las manos y empuja. Hombros y parte alta del pecho. Si con chaleco no llegas a las repeticiones, quítatelo.' },
+  flexCerradaApreton:{ n: 'Flexiones de agarre cerrado con apretón', tipo: 'reps', aviso: 'Aprieta 1 segundo arriba.', fig: 'flexion', tip: 'Con chaleco. Agarre cerrado, y arriba aprieta 1 segundo como si quisieras juntar las manos por el suelo. Notarás el pecho interno.' },
+  dropSet:      { n: 'Drop set al fallo', tipo: 'reps', fig: 'flexionDecl', voz: 'Drop set al fallo, sin descanso entre ejercicios. Flexiones con pies elevados con chaleco hasta el fallo, luego flexiones normales con chaleco hasta el fallo, y por último quítate el chaleco y haz flexiones diamante hasta el fallo.', tip: 'Una sola ronda, sin descanso entre los tres: 1) flexiones con pies elevados con chaleco al fallo, 2) flexiones normales con chaleco al fallo, 3) quítate el chaleco y flexiones diamante al fallo. Al fallo técnico: para cuando no puedas hacer una más con buena forma.' },
   intervalos:   { n: 'Intervalos', tipo: 'hiit', fig: 'correr', tip: 'En bici, remo, comba o sprints. Pulsa el botón para abrir el temporizador con la configuración de tu nivel.' }
 };
 for (const id in ILUS) EJ[id].img = 'img/' + ILUS[id] + '.webp';
 // Cada ejercicio: [variante por nivel (principiante, intermedio, avanzado)], [objetivo por nivel], descanso en segundos
 function T(id, o, d){ return [[id, id, id], [o, o, o], d]; }
+// Igual que T, con el peso del chaleco (kg) y si es el drop set (se salta en la semana de descarga)
+function C(id, o, d, kg, drop){ return [[id, id, id], [o, o, o], d, { kg, drop }]; }
 const RUTINAS = [
   { nombre: 'Día A · Piernas y tirón', desc: 'Sentadilla, dominadas y remo: los grandes músculos de piernas y espalda. Acaba con swings.', ej: [
     [['sentadilla','sentadillaB','sentadillaB'], ['3x10','4x8','5x5'], 120],
@@ -862,10 +916,23 @@ const RUTINAS = [
     [['zancadaInv','zancadaInv','zancadaInv'], ['3x10','4x12','4x12'], 20],
     [['escaladorCruz','escaladorCruz','escaladorCruz'], ['3x20 s','4x30 s','4x40 s'], 20],
     [['toqueHombros','toqueHombros','toqueHombros'], ['3x20 s','4x30 s','4x40 s'], 20],
-    [['crunch','crunch','crunch'], ['3x15','4x20','4x25'], 60] ]}
+    [['crunch','crunch','crunch'], ['3x15','4x20','4x25'], 60] ]},
+  { nombre: 'Pecho A · Fuerza (chaleco 30 kg)', chaleco: true, voz: 'Pecho A, fuerza. Deja 2 repeticiones en reserva en cada serie.', desc: 'Chaleco de 30 kg. Pocas repeticiones y descansos largos para ganar fuerza. Deja 2 repeticiones en reserva en cada serie: no llegues al fallo.', ej: [
+    C('flexPiesElev', '5x5-6', 150, 30),
+    C('flexPausa', '4x6-8', 120, 30),
+    C('flexCerrada', '3x6-8', 120, 30) ]},
+  { nombre: 'Pecho B · Parte superior y volumen (chaleco 20 kg)', chaleco: true, desc: 'Chaleco de 20 kg. Más repeticiones y bajadas lentas para la parte alta del pecho y los hombros.', ej: [
+    C('flexPiesElevLenta', '4x10-12', 90, 20),
+    C('flexPiesElevCerrada', '3x10-12', 90, 20),
+    C('picaElev', '3x10', 60, 20) ]},
+  { nombre: 'Pecho C · Espartano (chaleco 30 kg)', chaleco: true, voz: 'Pecho C, espartano. Hoy terminas con un drop set al fallo.', desc: 'Chaleco de 30 kg. Volumen medio y, al final, un drop set al fallo. Es el único día en que llegas al fallo.', ej: [
+    C('flexPiesElev', '4x8', 90, 30),
+    C('flexCerradaApreton', '3x10', 90, 30),
+    C('dropSet', 'Al fallo', 0, 30, true) ]}
 ];
 const CASA = RUTINAS.map((r, i) => r.casa ? i : -1).filter(i => i >= 0);
-const planLista = () => st.diasSemana === 'casa' ? CASA.slice(0, 3) : st.diasSemana === 'casa5' ? CASA.slice(0, 5) : st.diasSemana === 4 ? [0, 1, 2, 3] : [0, 1, 2];
+const CHALECO = RUTINAS.map((r, i) => r.chaleco ? i : -1).filter(i => i >= 0);
+const planLista = () => st.diasSemana === 'chaleco' ? CHALECO : st.diasSemana === 'casa' ? CASA.slice(0, 3) : st.diasSemana === 'casa5' ? CASA.slice(0, 5) : st.diasSemana === 4 ? [0, 1, 2, 3] : [0, 1, 2];
 const esPlan = i => planLista().includes(i);
 const PRESET_HIIT = [[20,40,6],[30,30,8],[40,20,10]];
 
@@ -876,7 +943,7 @@ st.diasSemana = st.diasSemana || 3;
 const guardarSt = () => store.set('cf_estado', st);
 $('dSem').value = st.diasSemana;
 $('dSem').onchange = () => {
-  const v = $('dSem').value; st.diasSemana = v.startsWith('casa') ? v : +v;
+  const v = $('dSem').value; st.diasSemana = isNaN(+v) ? v : +v;
   if (!esPlan(st.dia)){ st.dia = planLista()[0]; st.planDia = st.dia; $('dia').value = st.dia; abierto = null; }
   guardarSt(); pintarRutina();
 };
@@ -884,15 +951,16 @@ $('dSem').onchange = () => {
   const g1 = document.createElement('optgroup'); g1.label = 'Plan semanal';
   const g2 = document.createElement('optgroup'); g2.label = 'Rutinas especiales';
   const g3 = document.createElement('optgroup'); g3.label = 'En casa (cuerpo + goma)';
-  RUTINAS.forEach((r, i) => (r.extra ? g2 : r.casa ? g3 : g1).append(new Option(r.nombre, i)));
-  $('dia').append(g1, g3, g2);
+  const g4 = document.createElement('optgroup'); g4.label = 'Pecho con chaleco lastrado';
+  RUTINAS.forEach((r, i) => (r.extra ? g2 : r.casa ? g3 : r.chaleco ? g4 : g1).append(new Option(r.nombre, i)));
+  $('dia').append(g1, g3, g4, g2);
 }
 $('nivel').value = st.nivel; $('dia').value = st.dia; $('tNivel').value = st.nivel;
 
 function objetivo(txt){
-  const m = /^(\d+)x(\d+)\s*(s|m)?/.exec(txt);
+  const m = /^(\d+)x(\d+)(?:-(\d+))?\s*(s|m)?/.exec(txt);
   if (!m) return null;
-  return { series: +m[1], val: +m[2], unidad: m[3] === 's' ? 's' : m[3] === 'm' ? 'm' : 'reps' };
+  return { series: +m[1], val: +m[2], max: m[3] ? +m[3] : null, unidad: m[4] === 's' ? 's' : m[4] === 'm' ? 'm' : 'reps' };
 }
 // Sugerencia de progresión según la última sesión
 function sugerencia(id, obj, siguiente){
@@ -901,7 +969,7 @@ function sugerencia(id, obj, siguiente){
   const pasar = siguiente ? ' Cuando te resulte fácil, pasa a <b>' + esc(EJ[siguiente].n.toLowerCase()) + '</b>.' : '';
   if (!ult) return { txt: (e.tipo === 'kg' ? 'Primera vez: elige un peso con el que te sobren 2 o 3 repeticiones al final de cada serie.' : 'Primera vez: haz lo que puedas con buena técnica.'), kg: '', val: obj.val };
   const resumen = 'Última vez (' + ult.f + '): ' + ult.sets.map(s => (s.kg ? s.kg + ' kg × ' : '') + s.r).join(', ') + '.';
-  const todas = ult.sets.length >= obj.series && ult.sets.every(s => s.r >= obj.val);
+  const todas = ult.sets.length >= obj.series && ult.sets.every(s => s.r >= (obj.max || obj.val));
   const kgUlt = Math.max(0, ...ult.sets.map(s => s.kg || 0));
   if (e.tipo === 'kg'){
     if (todas && kgUlt){
@@ -910,6 +978,11 @@ function sugerencia(id, obj, siguiente){
     }
     if (todas) return { txt: resumen + ' Completaste todo: añade algo de peso.' + pasar, kg: '', val: obj.val };
     return { txt: resumen + ' <b>Mantén ' + (kgUlt ? kgUlt + ' kg' : 'el peso') + '</b> hasta completar todas las ' + u + '.', kg: kgUlt || '', val: obj.val };
+  }
+  if (todas && obj.max) return { txt: resumen + ' Completaste el rango alto en todas las series: <b>haz 1 repetición más o baja más lento</b>.', kg: '', val: obj.max + 1 };
+  if (obj.max){
+    const mejor = Math.min(obj.max, Math.max(obj.val, Math.min(...ult.sets.map(s => s.r)) + 1));
+    return { txt: resumen + ' Intenta llegar a <b>' + obj.max + '</b> en todas las series.', kg: '', val: mejor };
   }
   if (todas){
     const extra = obj.unidad === 's' ? 5 : 2;
@@ -932,16 +1005,18 @@ function iniciarDescanso(seg){
 }
 $('descParar').onclick = () => { clearInterval(descTim); descTim = null; $('descanso').classList.add('hid'); };
 
+const kgChaleco = x => x && x.kg ? (st.descarga ? 15 : x.kg) : 0;
 let abierto = null;
 function pintarRutina(){
   const r = RUTINAS[st.dia];
   $('diaDesc').textContent = r.desc;
   $('btnGuiadaHoy').classList.toggle('hid', !r.guiada);
+  $('chalBox').classList.toggle('hid', !r.chaleco); $('chalDescarga').checked = !!st.descarga;
   const key = 'd' + st.dia;
   const hechos = st.hechos[key] || [];
   const ul = $('lista'); ul.innerHTML = '';
-  r.ej.forEach(([vars, objs, desc], i) => {
-    const slot = st.dia + '-' + i;
+  r.ej.forEach(([vars, objs, desc, x = {}], i) => {
+    const slot = st.dia + '-' + i, kgCh = kgChaleco(x), salta = x.drop && st.descarga;
     const nv = st.variante[slot] != null ? st.variante[slot] : st.nivel;
     const id = vars[nv], e = EJ[id], reps = objs[nv], obj = objetivo(reps);
     const unicas = vars.filter((v, q) => vars.indexOf(v) === q);
@@ -950,7 +1025,8 @@ function pintarRutina(){
     const head = document.createElement('div'); head.className = 'exh';
     const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = hechos.includes(i); cb.setAttribute('aria-label', 'Hecho: ' + e.n);
     const t = document.createElement('div'); t.className = 't';
-    t.innerHTML = '<div class="nm">' + esc(e.n) + '</div><div class="mut">' + esc(reps) + (desc ? ' · descanso ' + (desc % 60 === 0 ? (desc / 60) + ' min' : desc + ' s') : '') + '</div>';
+    if (salta) head.classList.add('salta');
+    t.innerHTML = '<div class="nm">' + esc(e.n) + '</div><div class="mut">' + (salta ? 'No toca en la semana de descarga' : esc(reps.replace(/^(\d+)x/, '$1 × ')) + (kgCh ? ' · chaleco ' + kgCh + ' kg' : '')) + (desc ? ' · descanso ' + fmtDesc(desc) : '') + '</div>';
     if (cb.checked) head.classList.add('done');
     const chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '›';
     const marcar = v => {
@@ -982,12 +1058,13 @@ function pintarRutina(){
       const sg = document.createElement('div'); sg.className = 'sug'; sg.innerHTML = s.txt; det.append(sg);
       const grid = document.createElement('div'); grid.className = 'sets';
       const uLab = obj.unidad === 's' ? 'Segundos' : obj.unidad === 'm' ? 'Metros' : 'Reps';
-      grid.innerHTML = '<span></span><span class="mut">' + (e.tipo === 'kg' ? 'Kg' : '') + '</span><span class="mut">' + uLab + '</span>';
+      const conKg = e.tipo === 'kg' || kgCh;
+      grid.innerHTML = '<span></span><span class="mut">' + (conKg ? (kgCh ? 'Chaleco kg' : 'Kg') : '') + '</span><span class="mut">' + uLab + '</span>';
       const filas = [];
       for (let n = 0; n < obj.series; n++){
         const lab = document.createElement('span'); lab.className = 'mut'; lab.textContent = 'Serie ' + (n + 1);
-        const kg = document.createElement('input'); kg.type = 'number'; kg.inputMode = 'decimal'; kg.step = '0.5'; kg.value = s.kg; kg.setAttribute('aria-label', 'Kg serie ' + (n + 1));
-        if (e.tipo !== 'kg') kg.style.visibility = 'hidden';
+        const kg = document.createElement('input'); kg.type = 'number'; kg.inputMode = 'decimal'; kg.step = '0.5'; kg.value = kgCh || s.kg; kg.setAttribute('aria-label', 'Kg serie ' + (n + 1));
+        if (!conKg) kg.style.visibility = 'hidden';
         const rp = document.createElement('input'); rp.type = 'number'; rp.inputMode = 'numeric'; rp.value = s.val; rp.setAttribute('aria-label', uLab + ' serie ' + (n + 1));
         grid.append(lab, kg, rp); filas.push([kg, rp]);
       }
@@ -995,12 +1072,12 @@ function pintarRutina(){
       det.append(grid);
       const fila = document.createElement('div'); fila.className = 'row'; fila.style.marginTop = '10px';
       if (desc){
-        const bd = document.createElement('button'); bd.className = 'sec'; bd.textContent = 'Descanso ' + (desc % 60 === 0 ? (desc / 60) + ' min' : desc + ' s');
+        const bd = document.createElement('button'); bd.className = 'sec'; bd.textContent = 'Descanso ' + fmtDesc(desc);
         bd.onclick = () => iniciarDescanso(desc); fila.append(bd);
       }
       const b = document.createElement('button'); b.textContent = 'Guardar series';
       b.onclick = () => {
-        const sets = filas.map(([k, r]) => ({ kg: e.tipo === 'kg' ? (parseFloat(k.value) || 0) : 0, r: parseInt(r.value, 10) || 0 })).filter(x => x.r > 0);
+        const sets = filas.map(([k, r]) => ({ kg: conKg ? (parseFloat(k.value) || 0) : 0, r: parseInt(r.value, 10) || 0 })).filter(x => x.r > 0);
         if (!sets.length) return;
         const hist = st.logs[id] = (st.logs[id] || []).filter(x => x.f !== HOY());
         hist.push({ f: HOY(), sets }); if (hist.length > 60) hist.shift();
@@ -1015,6 +1092,7 @@ function pintarRutina(){
   $('racha').textContent = 'Sesiones completadas: ' + st.sesiones.length + ' en total · ' + sem + ' en los últimos 7 días.';
   pintarAviso();
 }
+$('chalDescarga').onchange = () => { st.descarga = $('chalDescarga').checked; guardarSt(); pintarRutina(); };
 $('nivel').onchange = () => {
   st.nivel = +$('nivel').value; abierto = null;
   // Al cambiar de nivel, cada ejercicio vuelve a la versión de ese nivel
@@ -1033,20 +1111,20 @@ $('btnFin').onclick = () => {
 };
 
 // ================= Tablas =================
-const fmtDesc = d => d ? (d % 60 === 0 ? (d / 60) + ' min' : d + ' s') : '–';
+const fmtDesc = d => d ? (d % 60 === 0 ? (d / 60) + ' min' : d > 60 ? Math.floor(d / 60) + ' min ' + (d % 60) + ' s' : d + ' s') : '–';
 $('tNivel').onchange = () => pintarTablas();
 function pintarTablas(){
   const nv = +$('tNivel').value, cont = $('tablasLista'); cont.innerHTML = '';
   RUTINAS.forEach((r, ri) => {
     const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<h2>' + esc(r.nombre) + (r.extra ? '<span class="tag">especial</span>' : r.casa ? '<span class="tag">en casa</span>' : '<span class="tag">gimnasio</span>') + '</h2><p class="mut" style="margin-top:0">' + esc(r.desc) + '</p>';
+    c.innerHTML = '<h2>' + esc(r.nombre) + (r.extra ? '<span class="tag">especial</span>' : r.chaleco ? '<span class="tag">chaleco</span>' : r.casa ? '<span class="tag">en casa</span>' : '<span class="tag">gimnasio</span>') + '</h2><p class="mut" style="margin-top:0">' + esc(r.desc) + '</p>';
     const tb = document.createElement('table'); tb.className = 'tabla';
     tb.innerHTML = '<thead><tr><th>Ejercicio</th><th>Series × reps</th><th>Descanso</th></tr></thead>';
     const body = document.createElement('tbody');
-    r.ej.forEach(([vars, objs, desc]) => {
-      const e = EJ[vars[nv]], tr = document.createElement('tr');
+    r.ej.forEach(([vars, objs, desc, x]) => {
+      const e = EJ[vars[nv]], tr = document.createElement('tr'), kgCh = kgChaleco(x);
       const td = document.createElement('td'); td.append(figura(e)); const sp = document.createElement('span'); sp.textContent = e.n; td.append(sp);
-      const o = objs[nv].replace(/^(\d+)x/, '$1 × ');
+      const o = objs[nv].replace(/^(\d+)x/, '$1 × ') + (kgCh ? ' · ' + kgCh + ' kg' : '');
       tr.append(td); tr.insertAdjacentHTML('beforeend', '<td class="num">' + esc(o) + '</td><td class="num">' + fmtDesc(desc) + '</td>');
       body.append(tr);
     });
@@ -1057,6 +1135,8 @@ function pintarTablas(){
       st.dia = ri; st.nivel = nv; st.variante = {}; $('dia').value = ri; $('nivel').value = nv; abierto = null; guardarSt(); pintarRutina(); irA('hoy');
     };
     c.append(b);
+    const bv = document.createElement('button'); bv.className = 'sec'; bv.textContent = '🔊 Entrenar con voz'; bv.style.cssText = 'width:100%;margin-top:8px';
+    bv.onclick = () => { b.onclick(); abrirVoz(); }; c.append(bv);
     if (r.guiada){ const g = document.createElement('button'); g.className = 'sec'; g.textContent = 'Sesión guiada'; g.style.cssText = 'width:100%;margin-top:8px'; g.onclick = abrirGuia; c.append(g); }
     cont.append(c);
   });
@@ -1176,9 +1256,9 @@ function tick(){
   ultimoSeg = resta;
   if (resta <= 0){
     const n = +$('tn').value;
-    if (fase === 'trabajo' && ronda < n){ fase = 'descanso'; finTs = Date.now() + $('tr').value * 1000; pitido(660); vibrar(300); }
-    else if (fase === 'descanso'){ ronda++; fase = 'trabajo'; finTs = Date.now() + $('tw').value * 1000; pitido(880); vibrar([150, 80, 150]); }
-    else { fase = 'fin'; clearInterval(tim); tim = null; $('tStart').textContent = 'Empezar'; pitido(990, 0.6); vibrar([200, 100, 200, 100, 400]); soltarWake(); pintaReloj(0); return; }
+    if (fase === 'trabajo' && ronda < n){ fase = 'descanso'; finTs = Date.now() + $('tr').value * 1000; pitido(660); vibrar(300); hablar('Descansa'); }
+    else if (fase === 'descanso'){ ronda++; fase = 'trabajo'; finTs = Date.now() + $('tw').value * 1000; pitido(880); vibrar([150, 80, 150]); hablar(ronda === n ? 'Última ronda. ¡Ya!' : 'Ronda ' + ronda + '. ¡Ya!'); }
+    else { fase = 'fin'; hablar('Terminado'); clearInterval(tim); tim = null; $('tStart').textContent = 'Empezar'; pitido(990, 0.6); vibrar([200, 100, 200, 100, 400]); soltarWake(); pintaReloj(0); return; }
   }
   pintaReloj(Math.ceil((finTs - Date.now()) / 1000));
 }
@@ -1226,20 +1306,20 @@ function ponPaso(i){
   $('gNombre').textContent = id ? EJ[id].n : 'Descansa';
   $('gNombre').className = 'nm ' + (id ? 'work' : 'rest');
   $('gSig').textContent = 'Siguiente: ' + (id ? (GUIA[i + 1] && !GUIA[i + 1][0] ? 'descanso, luego ' : '') : '') + siguienteEj(i);
-  if (id){ pitido(880); vibrar([150, 80, 150]); } else { pitido(660); vibrar(300); }
+  if (id){ pitido(880); vibrar([150, 80, 150]); hablar(nombreVoz(EJ[id].n) + ', ' + segVoz(seg) + '.'); } else { pitido(660); vibrar(300); hablar('Descansa. Después: ' + nombreVoz(siguienteEj(i)) + '.'); }
 }
 function tickGuia(){
   const paso = GUIA[gPaso], resta = Math.ceil((gFin - Date.now()) / 1000);
   if (resta !== gUlt){
     if (resta <= 3 && resta > 0) pitido(440, 0.12);
-    if (paso[3] && resta === paso[1] - paso[3]){ pitido(990, 0.3); vibrar([100, 60, 100]); $('gSig').textContent = '¡Cambia de lado!'; }
+    if (paso[3] && resta === paso[1] - paso[3]){ pitido(990, 0.3); vibrar([100, 60, 100]); $('gSig').textContent = '¡Cambia de lado!'; hablar('Cambia de lado'); }
   }
   gUlt = resta;
   if (resta <= 0){
     if (gPaso + 1 < GUIA.length){ ponPaso(gPaso + 1); }
     else {
       clearInterval(gTim); gTim = null; soltarWake(); pitido(990, 0.6); vibrar([200, 100, 200, 100, 400]);
-      $('gNombre').textContent = '¡Sesión terminada!'; $('gNombre').className = 'nm'; $('gSig').textContent = 'Guardada en tus sesiones completadas.';
+      hablar('Sesión terminada. ¡Buen trabajo!'); $('gNombre').textContent = '¡Sesión terminada!'; $('gNombre').className = 'nm'; $('gSig').textContent = 'Guardada en tus sesiones completadas.';
       $('gBloque').innerHTML = '&nbsp;'; $('gStart').textContent = 'Empezar'; gPaso = GUIA.length;
       st.sesiones.push(new Date().toISOString()); guardarSt(); pintarAviso();
       $('gProg').style.width = '100%'; $('gReloj').textContent = '00:00'; $('gResta').innerHTML = '&nbsp;';
@@ -1268,6 +1348,223 @@ $('gReset').onclick();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gTim) pedirWake(); });
 function abrirGuia(){ irA('hiit'); setTimeout(() => $('guia').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }
 $('btnGuiadaHoy').onclick = abrirGuia;
+
+// ================= Voz (Web Speech API) =================
+let vozES = null;
+function cargarVoz(){
+  try{
+    const vs = speechSynthesis.getVoices();
+    vozES = vs.find(v => /^es[-_]ES/i.test(v.lang) && v.localService) || vs.find(v => /^es[-_]ES/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null;
+  }catch(e){}
+}
+if ('speechSynthesis' in window){ cargarVoz(); speechSynthesis.onvoiceschanged = cargarVoz; }
+const vozActiva = () => st.voz !== false;
+function hablar(t){
+  if (!vozActiva() || !('speechSynthesis' in window) || !t) return;
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = vozES ? vozES.lang : 'es-ES'; if (vozES) u.voice = vozES; u.rate = 1.02;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+const nombreVoz = n => n.replace(/\s*\(.*?\)/g, '');
+const segVoz = s => s >= 60 ? (s % 60 ? Math.floor(s / 60) + (s >= 120 ? ' minutos y ' : ' minuto y ') + (s % 60) + ' segundos' : (s / 60) + (s === 60 ? ' minuto' : ' minutos')) : s + ' segundos';
+
+// ================= Entrenar con voz (cualquier rutina) =================
+// Convierte la rutina elegida en una lista de series: cada paso es una serie de un ejercicio.
+function pasosVoz(){
+  const r = RUTINAS[st.dia], P = [];
+  r.ej.forEach(([vars, objs, desc, x = {}], i) => {
+    if (x.drop && st.descarga) return;
+    const nv = st.variante[st.dia + '-' + i] != null ? st.variante[st.dia + '-' + i] : st.nivel;
+    const id = vars[nv], e = EJ[id], txt = objs[nv], obj = objetivo(txt), kg = kgChaleco(x);
+    const base = { i, id, e, txt, kg, desc };
+    const h = /(\d+)\s*rondas\s*(\d+)\/(\d+)/.exec(txt);
+    if (e.tipo === 'hiit' && h){
+      for (let s = 1; s <= +h[1]; s++) P.push(Object.assign({}, base, { s, N: +h[1], unidad: 's', val: +h[2], desc: s < +h[1] ? +h[3] : desc, hiit: true }));
+      return;
+    }
+    if (!obj){ P.push(Object.assign({}, base, { s: 1, N: 1, unidad: 'fallo' })); return; }
+    const sg = sugerencia(id, obj);
+    for (let s = 1; s <= obj.series; s++) P.push(Object.assign({}, base, { s, N: obj.series, unidad: obj.unidad, val: obj.val, max: obj.max, objetivo: sg.val, kgSug: e.tipo === 'kg' ? sg.kg : '' }));
+  });
+  return P;
+}
+const V = { P: [], k: 0, fase: 'listo', fin: 0, resto: 0, pausa: false, tim: null, ult: -1, hechos: {}, valor: 0, ini: 0 };
+const uVoz = p => p.unidad === 's' ? 'segundos' : p.unidad === 'm' ? 'metros' : 'repeticiones';
+function anuncioEj(p, primero){
+  const pre = primero ? 'Primer ejercicio: ' : 'Siguiente ejercicio: ';
+  if (p.unidad === 'fallo') return pre + (p.e.voz || nombreVoz(p.e.n) + ', ' + p.txt) + (p.kg && !p.e.voz ? ' Con chaleco de ' + p.kg + ' kilos.' : '');
+  if (p.hiit) return pre + 'intervalos. ' + p.N + ' rondas de ' + p.val + ' segundos, con ' + p.desc + ' de descanso. En bici, comba o sprint.';
+  return pre + nombreVoz(p.e.n) + '. ' + p.N + ' por ' + p.val + (p.max ? ' a ' + p.max : '') + (p.unidad === 's' ? ' segundos' : p.unidad === 'm' ? ' metros' : '') + '.' +
+    (p.kg ? ' Con chaleco de ' + p.kg + ' kilos.' : p.kgSug ? ' Con ' + p.kgSug + ' kilos.' : '') + (p.e.aviso ? ' ' + p.e.aviso : '');
+}
+function textoSerie(p){
+  if (p.unidad === 'fallo') return 'Una ronda';
+  return 'Serie ' + p.s + ' de ' + p.N + ' · ' + (p.unidad === 's' ? p.val + ' s' : (p.val + (p.max ? '-' + p.max : '') + (p.unidad === 'm' ? ' m' : ' reps'))) + (p.kg ? ' · chaleco ' + p.kg + ' kg' : p.kgSug ? ' · ' + p.kgSug + ' kg' : '');
+}
+function pintaVoz(){
+  const p = V.P[V.k], f = V.fase;
+  $('vzProg').textContent = V.P.length ? 'Serie ' + Math.min(V.k + 1, V.P.length) + ' de ' + V.P.length : '';
+  $('vzMute').textContent = 'Voz: ' + (vozActiva() ? 'sí' : 'no');
+  $('vzPausa').textContent = V.pausa ? 'Seguir' : 'Pausa';
+  const fz = $('vzFase'), btn = $('vzBtn');
+  fz.className = 'phase ' + (f === 'trabajo' || f === 'prep' ? 'work' : f === 'descanso' ? 'rest' : '');
+  btn.classList.toggle('rest', f === 'descanso');
+  $('vzAjuste').classList.toggle('hid', !(f === 'trabajo' && p && (p.unidad === 'reps' || p.unidad === 'm')));
+  if (f === 'fin'){
+    fz.textContent = '¡Terminado!'; $('vzNombre').textContent = 'Rutina completada'; $('vzInfo').textContent = 'Series guardadas y sesión marcada.';
+    $('vzReloj').innerHTML = '&nbsp;'; $('vzSig').textContent = 'Buen trabajo.'; btn.textContent = 'Cerrar'; return;
+  }
+  if (!p) return;
+  if (f === 'descanso'){
+    const n = V.P[V.k + 1];
+    fz.textContent = 'Descansa'; $('vzNombre').textContent = n ? (n.i !== p.i ? nombreVoz(n.e.n) : 'Siguiente serie') : '';
+    $('vzInfo').textContent = n ? textoSerie(n) : '';
+    $('vzSig').textContent = 'Toca para saltar el descanso'; btn.textContent = 'Saltar descanso';
+    return;
+  }
+  fz.textContent = f === 'listo' ? 'Preparado' : f === 'prep' ? 'Prepárate' : '¡Vamos!';
+  $('vzNombre').textContent = nombreVoz(p.e.n);
+  $('vzInfo').textContent = textoSerie(p);
+  const n = V.P.slice(V.k + 1).find(x => x.i !== p.i);
+  $('vzSig').textContent = 'Después: ' + (n ? nombreVoz(n.e.n) : 'fin de la rutina');
+  $('vzVal').textContent = V.valor + (p.unidad === 'm' ? ' m' : ' reps');
+  if (f === 'listo'){ btn.textContent = 'Empezar'; $('vzReloj').innerHTML = '&nbsp;'; }
+  else if (f === 'prep') btn.textContent = 'Empezar ya';
+  else if (p.unidad === 's') btn.textContent = 'Terminar serie';
+  else btn.textContent = p.unidad === 'fallo' ? 'Hecho' : 'Serie hecha';
+}
+function relojVoz(){
+  if (V.pausa) return;
+  const p = V.P[V.k], f = V.fase;
+  if (f === 'trabajo' && p && p.unidad !== 's'){ $('vzReloj').textContent = fmt(Math.floor((Date.now() - V.ini) / 1000)); return; }
+  if (f !== 'prep' && f !== 'descanso' && f !== 'trabajo') return;
+  const resta = Math.ceil((V.fin - Date.now()) / 1000);
+  if (resta !== V.ult){
+    if (resta <= 3 && resta > 0) pitido(440, 0.12);
+    if (f === 'descanso' && resta === 10 && p.desc >= 25) hablar('10 segundos');
+    if (f === 'trabajo' && resta === Math.floor(p.val / 2) && p.val >= 30 && /por (cada )?lado/i.test(p.e.tip)) hablar('Cambia de lado');
+  }
+  V.ult = resta;
+  $('vzReloj').textContent = fmt(Math.max(0, resta));
+  if (resta <= 0){
+    if (f === 'prep') arrancarSerie();
+    else if (f === 'trabajo') serieHecha(true);
+    else entrarSerie(V.k + 1);
+  }
+}
+function entrarSerie(k){
+  if (k >= V.P.length) return terminarVoz();
+  const prev = V.P[V.k]; V.k = k; const p = V.P[k];
+  const nuevo = k === 0 || !prev || prev.i !== p.i || V.fase === 'listo';
+  if (nuevo || V.valor == null || !V.valor) V.valor = p.objetivo || p.val || 0;
+  let t = nuevo ? (k === 0 && RUTINAS[st.dia].voz && !st.descarga ? RUTINAS[st.dia].voz + ' ' : '') + anuncioEj(p, k === 0) + (p.N > 1 ? ' Serie ' + p.s + (p.s > 1 ? ' de ' + p.N : '') + '.' : '') : (p.hiit ? 'Ronda ' : 'Serie ') + p.s + ' de ' + p.N + '.';
+  if (!nuevo && p.unidad === 'reps') t += ' ' + p.val + (p.max ? ' a ' + p.max : '') + ' repeticiones.';
+  if (p.unidad === 's'){
+    V.fase = 'prep'; V.fin = Date.now() + (nuevo ? 8000 : 4000); t += ' Prepárate.';
+  } else { V.fase = 'trabajo'; V.ini = Date.now(); t += ' Vamos.'; pitido(880); vibrar([150, 80, 150]); }
+  V.ult = -1; hablar(t); pintaVoz(); relojVoz();
+}
+function arrancarSerie(){
+  const p = V.P[V.k]; V.fase = 'trabajo'; V.fin = Date.now() + p.val * 1000; V.ult = -1;
+  pitido(880); vibrar([150, 80, 150]); hablar('¡Ya!'); pintaVoz(); relojVoz();
+}
+function guardarEjVoz(i){
+  const ps = V.P.filter((p, q) => p.i === i && V.hechos[q]);
+  const p0 = V.P.find(p => p.i === i), key = 'd' + st.dia;
+  if (!p0) return;
+  const h = new Set(st.hechos[key] || []);
+  if (ps.length && p0.unidad !== 'fallo' && !p0.hiit){
+    const sets = V.P.map((p, q) => p.i === i && V.hechos[q] ? V.hechos[q] : null).filter(Boolean);
+    const hist = st.logs[p0.id] = (st.logs[p0.id] || []).filter(x => x.f !== HOY());
+    hist.push({ f: HOY(), sets }); if (hist.length > 60) hist.shift();
+  }
+  if (ps.length && ps.length === V.P.filter(p => p.i === i).length) h.add(i); else h.delete(i);
+  st.hechos[key] = [...h]; guardarSt();
+}
+function serieHecha(auto){
+  const p = V.P[V.k];
+  V.hechos[V.k] = { kg: p.kg || (+p.kgSug || 0), r: p.unidad === 's' ? (auto ? p.val : Math.max(1, p.val - Math.max(0, Math.ceil((V.fin - Date.now()) / 1000)))) : p.unidad === 'fallo' ? 1 : V.valor };
+  guardarEjVoz(p.i); vibrar(40);
+  if (V.k + 1 >= V.P.length) return terminarVoz();
+  if (p.desc > 0){
+    const n = V.P[V.k + 1];
+    V.fase = 'descanso'; V.fin = Date.now() + p.desc * 1000; V.ult = -1;
+    pitido(660); hablar((auto ? 'Tiempo. ' : '') + 'Descansa ' + segVoz(p.desc) + '.' + (n.i !== p.i ? ' Después: ' + (n.hiit ? 'intervalos' : nombreVoz(n.e.n)) + '.' : ''));
+    pintaVoz(); relojVoz();
+  } else {
+    if (auto) pitido(660);
+    entrarSerie(V.k + 1);
+  }
+}
+function terminarVoz(){
+  V.fase = 'fin'; V.pausa = false; soltarWake(); pitido(990, 0.6); vibrar([200, 100, 200, 100, 400]);
+  hablar('Rutina terminada. ¡Buen trabajo!');
+  $('btnFin').onclick();
+  pintaVoz();
+}
+function abrirVoz(){
+  V.P = pasosVoz(); V.hechos = {}; V.pausa = false; V.fase = 'listo'; V.valor = 0;
+  const hechos = st.hechos['d' + st.dia] || [];
+  const k0 = V.P.findIndex(p => !hechos.includes(p.i));
+  V.k = k0 >= 0 ? k0 : 0;
+  const p = V.P[V.k]; if (p) V.valor = p.objetivo || p.val || 0;
+  $('voz').classList.remove('hid'); document.body.style.overflow = 'hidden';
+  clearInterval(V.tim); V.tim = setInterval(relojVoz, 250);
+  pintaVoz();
+  $('vzSig').textContent = 'Toca «Empezar» y deja el móvil: te iré diciendo cada ejercicio, serie y descanso.';
+}
+function cerrarVoz(){
+  clearInterval(V.tim); V.tim = null; V.fase = 'listo'; soltarWake();
+  try{ speechSynthesis.cancel(); }catch(e){}
+  $('voz').classList.add('hid'); document.body.style.overflow = ''; abierto = null; pintarRutina();
+}
+let vzToque = 0;
+function accionVoz(){
+  if (Date.now() - vzToque < 900) return; // evita dobles toques sin querer
+  vzToque = Date.now();
+  if (V.fase === 'fin') return cerrarVoz();
+  if (V.pausa) return pausaVoz();
+  if (V.fase === 'listo'){ pitido(880, 0.05); pedirWake(); return entrarSerie(V.k); }
+  if (V.fase === 'prep') return arrancarSerie();
+  if (V.fase === 'trabajo') return serieHecha(false);
+  if (V.fase === 'descanso') return entrarSerie(V.k + 1);
+}
+function pausaVoz(){
+  if (V.fase === 'listo' || V.fase === 'fin') return;
+  if (!V.pausa){ V.pausa = true; V.resto = V.fin - Date.now(); V.iniResto = Date.now() - V.ini; hablar('Pausa'); $('vzFase').textContent = 'En pausa'; }
+  else { V.pausa = false; V.fin = Date.now() + V.resto; V.ini = Date.now() - V.iniResto; hablar('Seguimos'); pedirWake(); }
+  pintaVoz(); if (V.pausa) $('vzFase').textContent = 'En pausa';
+}
+$('btnVoz').onclick = abrirVoz;
+$('vzBtn').onclick = accionVoz;
+$('vzMain').onclick = accionVoz;
+$('vzPausa').onclick = pausaVoz;
+$('vzSalir').onclick = () => {
+  if ((V.fase === 'trabajo' || V.fase === 'descanso' || V.fase === 'prep') && !confirm('¿Salir? Las series que ya hiciste quedan guardadas.')) return;
+  cerrarVoz();
+};
+$('vzMute').onclick = () => { st.voz = !vozActiva(); guardarSt(); if (!vozActiva()) try{ speechSynthesis.cancel(); }catch(e){} else hablar('Voz activada'); pintaVoz(); };
+$('vzRepite').onclick = () => {
+  const p = V.P[V.k]; if (!p || V.fase === 'fin') return;
+  if (V.fase === 'descanso'){ const r = Math.max(0, Math.ceil((V.fin - Date.now()) / 1000)), n = V.P[V.k + 1]; hablar('Quedan ' + segVoz(r) + ' de descanso. Después: ' + (n.hiit ? 'intervalos' : nombreVoz(n.e.n)) + ', serie ' + n.s + ' de ' + n.N + '.'); }
+  else hablar(anuncioEj(p, false).replace('Siguiente ejercicio: ', '') + ' Serie ' + p.s + ' de ' + p.N + '.');
+};
+$('vzAtras').onclick = () => {
+  if (V.fase === 'listo' || V.fase === 'fin') return;
+  V.pausa = false;
+  // En el descanso, «Atrás» deshace la serie que acabas de marcar; durante una serie, vuelve a la anterior.
+  const k = V.fase === 'descanso' ? V.k : Math.max(0, V.k - 1);
+  delete V.hechos[k]; guardarEjVoz(V.P[k].i);
+  V.k = k; V.fase = 'listo'; V.valor = 0; entrarSerie(k);
+};
+$('vzMenos').onclick = ev => { ev.stopPropagation(); V.valor = Math.max(0, V.valor - 1); pintaVoz(); };
+$('vzMas').onclick = ev => { ev.stopPropagation(); V.valor++; pintaVoz(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && V.tim && V.fase !== 'listo' && V.fase !== 'fin' && !V.pausa){ pedirWake(); relojVoz(); }
+});
 
 // ================= Pasos =================
 const pasos = Object.assign({ meta: 8000, dias: {} }, store.get('cf_pasos', {}));
