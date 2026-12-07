@@ -143,7 +143,7 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
       <div><label for="nivel">Nivel</label>
       <select id="nivel"><option value="0">Principiante</option><option value="1">Intermedio</option><option value="2">Avanzado</option></select></div>
       <div><label for="dSem">Plan</label>
-      <select id="dSem"><option value="3">Gimnasio 3 días</option><option value="4">Gimnasio 4 días</option><option value="casa">En casa 3 días (A, B, C)</option><option value="casa5">En casa 5 días (A a E)</option><option value="chaleco">Pecho con chaleco (A, B, C)</option></select></div>
+      <select id="dSem"><option value="3">Gimnasio 3 días</option><option value="4">Gimnasio 4 días</option><option value="casa">En casa 3 días (A, B, C)</option><option value="casa5">En casa 5 días (A a E)</option><option value="chaleco">Pecho con chaleco (A, B, C)</option><option value="parque">Parque: dominadas y abdomen</option></select></div>
     </div>
     <label for="dia">Día</label><select id="dia"></select>
     <p class="mut" id="diaDesc"></p>
@@ -642,7 +642,7 @@ const ILUS = {
   giroRuso: 'giro-ruso', vsit: 'giro-ruso', cobra: 'cobra', nino: 'postura-nino', hollow: 'hollow', lsit: 'l-sit', lsitParalelas: 'l-sit',
   ruedaRod: 'rueda-rodillas', ruedaPie: 'rueda-extendida', dragonFlag: 'dragon-flag', piernasColg: 'piernas-colgado', toesToBar: 'piernas-colgado',
   limpiaparabrisas: 'piernas-colgado', rodillasColg: 'rodillas-colgado', rodillasCodos: 'rodillas-colgado', ringFallout: 'ring-fallout',
-  pallof: 'pallof', lenador: 'pallof', landmine: 'pallof', granjeroUni: 'granjero-unilateral'
+  pallof: 'pallof', lenador: 'pallof', pallofPoste: 'pallof', lenadorPoste: 'pallof', toquesBanco: 'toque-hombros', landmine: 'pallof', granjeroUni: 'granjero-unilateral'
 };
 function figura(e, grande){
   if (!e.img) return crearFigura(e.fig);
@@ -791,6 +791,15 @@ const EJ = {
   flexPiesElevCerrada:{ n: 'Flexiones con pies elevados y agarre cerrado', tipo: 'reps', fig: 'flexionDecl', tip: 'Con chaleco. Pies elevados y manos a la anchura de los hombros con los codos pegados. Pecho alto y tríceps.' },
   picaElev:     { n: 'Flexiones en pica con pies elevados', tipo: 'reps', fig: 'pica', tip: 'Pies en una silla y manos en el suelo, cadera alta formando una V invertida. Baja la cabeza hacia el suelo delante de las manos y empuja. Hombros y parte alta del pecho. Si con chaleco no llegas a las repeticiones, quítatelo.' },
   flexCerradaApreton:{ n: 'Flexiones de agarre cerrado con apretón', tipo: 'reps', aviso: 'Aprieta 1 segundo arriba.', fig: 'flexion', tip: 'Con chaleco. Agarre cerrado, y arriba aprieta 1 segundo como si quisieras juntar las manos por el suelo. Notarás el pecho interno.' },
+  // ----- Parque: dominadas y abdomen (sin tumbarse en el suelo) -----
+  colgado:      { n: 'Colgado pasivo en la barra', tipo: 'seg', fig: 'dominada', tip: 'Agárrate a la barra con los brazos estirados y deja que el cuerpo cuelgue relajado, con los pies sin tocar el suelo. Descomprime la espalda y prepara los hombros y el agarre.' },
+  dominadaEscap:{ n: 'Dominadas escapulares', tipo: 'reps', fig: 'dominada', tip: 'Colgado con los brazos estirados, sin doblar los codos: baja los hombros alejándolos de las orejas (el cuerpo sube unos centímetros), aguanta 1 segundo y suelta. Activa la espalda antes de las dominadas.' },
+  pallofPoste:  { n: 'Press Pallof con goma en el poste', tipo: 'reps', fig: 'pallof', tip: 'Ata la goma al poste de la barra a la altura del pecho. De lado al poste, con la goma tensa, estira los brazos al frente y aguanta 2 segundos sin dejar que el tronco gire. Core contra la rotación. Por lado.' },
+  escaladorBanco:{ n: 'Escaladores con manos en el banco', tipo: 'seg', fig: 'escalador', tip: 'Manos en el borde de un banco del parque, cuerpo recto. Lleva las rodillas al pecho alternando rápido, con la cadera baja y el abdomen apretado. Así no apoyas las manos en el suelo sucio.' },
+  lenadorPoste: { n: 'Leñador con goma en el poste', tipo: 'reps', fig: 'pallof', tip: 'Ata la goma alta en el poste de la barra. De lado, agarra con las dos manos y llévala en diagonal hasta la cadera contraria girando el tronco y pivotando el pie de atrás. Oblicuos. Por lado.' },
+  toquesBanco:  { n: 'Plancha con toque de hombros en el banco', tipo: 'seg', fig: 'toqueHombro', tip: 'Manos en el banco del parque y pies separados al ancho de los hombros. Toca el hombro contrario alternando sin que la cadera se balancee.' },
+  amrapParque:  { n: 'Finisher AMRAP de 8 minutos', tipo: 'seg', fig: 'dominada', voz: 'Finisher AMRAP, 8 minutos. Repite tantas vueltas como puedas de: 10 sentadillas con salto, 20 escaladores con manos en el banco y 10 toques de hombro. Cuenta las vueltas.', tip: 'Tantas vueltas como puedas en 8 minutos: 10 sentadillas con salto + 20 escaladores con manos en el banco (10 por pierna) + 10 toques de hombro en el banco. Cuenta las vueltas y apúntalas para superarlas la próxima vez. Sin dominadas: los brazos ya han trabajado y aquí lo que buscas es subir el pulso.' },
+  estirDorsal:  { n: 'Estiramiento de dorsal en el poste', tipo: 'seg', fig: 'dominada', tip: 'Agárrate al poste con una mano a la altura de la cadera y echa la cadera hacia atrás y hacia fuera hasta notar el estiramiento en el costado. Respira lento. Por lado.' },
   dropSet:      { n: 'Drop set al fallo', tipo: 'reps', fig: 'flexionDecl', voz: 'Drop set al fallo, sin descanso entre ejercicios. Flexiones con pies elevados con chaleco hasta el fallo, luego flexiones normales con chaleco hasta el fallo, y por último quítate el chaleco y haz flexiones diamante hasta el fallo.', tip: 'Una sola ronda, sin descanso entre los tres: 1) flexiones con pies elevados con chaleco al fallo, 2) flexiones normales con chaleco al fallo, 3) quítate el chaleco y flexiones diamante al fallo. Al fallo técnico: para cuando no puedas hacer una más con buena forma.' },
   intervalos:   { n: 'Intervalos', tipo: 'hiit', fig: 'correr', tip: 'En bici, remo, comba o sprints. Pulsa el botón para abrir el temporizador con la configuración de tu nivel.' }
 };
@@ -928,11 +937,26 @@ const RUTINAS = [
   { nombre: 'Pecho C · Espartano (chaleco 30 kg)', chaleco: true, voz: 'Pecho C, espartano. Hoy terminas con un drop set al fallo.', desc: 'Chaleco de 30 kg. Volumen medio y, al final, un drop set al fallo. Es el único día en que llegas al fallo.', ej: [
     C('flexPiesElev', '4x8', 90, 30),
     C('flexCerradaApreton', '3x10', 90, 30),
-    C('dropSet', 'Al fallo', 0, 30, true) ]}
+    C('dropSet', 'Al fallo', 0, 30, true) ]},
+  { nombre: 'Parque · Dominadas y abdomen (50 min)', parque: true, circuito: [[2, 3, 'Bloque de fuerza'], [4, 8, 'Circuito']],
+    voz: 'Dominadas y abdomen en el parque. Ya has calentado en la bici. En las dominadas deja siempre 2 repeticiones en reserva.',
+    desc: 'En la barra del parque, sin chaleco y sin tumbarte en el suelo. Solo necesitas la goma. Calentamiento, bloque de fuerza (dominadas y Pallof alternados, 5 rondas), circuito (4 rondas con 15 s entre ejercicios y 60 s al final de cada ronda), finisher de 8 minutos sin dominadas y estiramientos. En las dominadas deja siempre 2 en reserva: el objetivo es sumar repeticiones buenas, no llegar al fallo. Progresión sin lastre: cuando hagas 5 × 5 en el bloque de fuerza, baja cada dominada en 3 segundos; cuando eso también salga, añade una sexta ronda. La bici de ida es tu calentamiento y la de vuelta, tu vuelta a la calma.', ej: [
+    T('colgado', '2x20 s', 30),
+    T('dominadaEscap', '2x8', 45),
+    [['dominadaNeg','dominada','dominada'], ['5x3','5x3-5','5x5-6'], 20],
+    T('pallofPoste', '5x8', 75),
+    [['dominadaNeg','dominada','dominada'], ['4x3','4x3-5','4x5-6'], 15],
+    [['sentadillaSalto','sentadillaSalto','sentadillaSalto'], ['4x10','4x12','4x15'], 15],
+    T('rodillasColg', '4x8-10', 15),
+    [['escaladorBanco','escaladorBanco','escaladorBanco'], ['4x30 s','4x30 s','4x40 s'], 15],
+    T('lenadorPoste', '4x10', 60),
+    T('amrapParque', '1x480 s', 60),
+    T('estirDorsal', '1x60 s', 0) ]}
 ];
 const CASA = RUTINAS.map((r, i) => r.casa ? i : -1).filter(i => i >= 0);
 const CHALECO = RUTINAS.map((r, i) => r.chaleco ? i : -1).filter(i => i >= 0);
-const planLista = () => st.diasSemana === 'chaleco' ? CHALECO : st.diasSemana === 'casa' ? CASA.slice(0, 3) : st.diasSemana === 'casa5' ? CASA.slice(0, 5) : st.diasSemana === 4 ? [0, 1, 2, 3] : [0, 1, 2];
+const PARQUE = RUTINAS.map((r, i) => r.parque ? i : -1).filter(i => i >= 0);
+const planLista = () => st.diasSemana === 'parque' ? PARQUE : st.diasSemana === 'chaleco' ? CHALECO : st.diasSemana === 'casa' ? CASA.slice(0, 3) : st.diasSemana === 'casa5' ? CASA.slice(0, 5) : st.diasSemana === 4 ? [0, 1, 2, 3] : [0, 1, 2];
 const esPlan = i => planLista().includes(i);
 const PRESET_HIIT = [[20,40,6],[30,30,8],[40,20,10]];
 
@@ -952,8 +976,9 @@ $('dSem').onchange = () => {
   const g2 = document.createElement('optgroup'); g2.label = 'Rutinas especiales';
   const g3 = document.createElement('optgroup'); g3.label = 'En casa (cuerpo + goma)';
   const g4 = document.createElement('optgroup'); g4.label = 'Pecho con chaleco lastrado';
-  RUTINAS.forEach((r, i) => (r.extra ? g2 : r.casa ? g3 : r.chaleco ? g4 : g1).append(new Option(r.nombre, i)));
-  $('dia').append(g1, g3, g4, g2);
+  const g5 = document.createElement('optgroup'); g5.label = 'Parque (barra de dominadas)';
+  RUTINAS.forEach((r, i) => (r.extra ? g2 : r.casa ? g3 : r.chaleco ? g4 : r.parque ? g5 : g1).append(new Option(r.nombre, i)));
+  $('dia').append(g1, g3, g4, g5, g2);
 }
 $('nivel').value = st.nivel; $('dia').value = st.dia; $('tNivel').value = st.nivel;
 
@@ -1005,7 +1030,7 @@ function iniciarDescanso(seg){
 }
 $('descParar').onclick = () => { clearInterval(descTim); descTim = null; $('descanso').classList.add('hid'); };
 
-const kgChaleco = x => x && x.kg ? (st.descarga ? 15 : x.kg) : 0;
+const kgChaleco = x => x && x.kg ? (st.descarga && RUTINAS[st.dia].chaleco ? Math.min(15, x.kg) : x.kg) : 0;
 let abierto = null;
 function pintarRutina(){
   const r = RUTINAS[st.dia];
@@ -1117,7 +1142,7 @@ function pintarTablas(){
   const nv = +$('tNivel').value, cont = $('tablasLista'); cont.innerHTML = '';
   RUTINAS.forEach((r, ri) => {
     const c = document.createElement('div'); c.className = 'card';
-    c.innerHTML = '<h2>' + esc(r.nombre) + (r.extra ? '<span class="tag">especial</span>' : r.chaleco ? '<span class="tag">chaleco</span>' : r.casa ? '<span class="tag">en casa</span>' : '<span class="tag">gimnasio</span>') + '</h2><p class="mut" style="margin-top:0">' + esc(r.desc) + '</p>';
+    c.innerHTML = '<h2>' + esc(r.nombre) + (r.extra ? '<span class="tag">especial</span>' : r.chaleco ? '<span class="tag">chaleco</span>' : r.parque ? '<span class="tag">parque</span>' : r.casa ? '<span class="tag">en casa</span>' : '<span class="tag">gimnasio</span>') + '</h2><p class="mut" style="margin-top:0">' + esc(r.desc) + '</p>';
     const tb = document.createElement('table'); tb.className = 'tabla';
     tb.innerHTML = '<thead><tr><th>Ejercicio</th><th>Series × reps</th><th>Descanso</th></tr></thead>';
     const body = document.createElement('tbody');
@@ -1389,20 +1414,36 @@ function pasosVoz(){
     const sg = sugerencia(id, obj);
     for (let s = 1; s <= obj.series; s++) P.push(Object.assign({}, base, { s, N: obj.series, unidad: obj.unidad, val: obj.val, max: obj.max, objetivo: sg.val, kgSug: e.tipo === 'kg' ? sg.kg : '' }));
   });
+  // Circuitos: los ejercicios de cada bloque se hacen por rondas (serie 1 de todos, luego serie 2...)
+  (r.circuito || []).forEach(([a, b, nombre]) => {
+    const ini = P.findIndex(p => p.i >= a && p.i <= b);
+    if (ini < 0) return;
+    const blq = P.filter(p => p.i >= a && p.i <= b).sort((x, y) => x.s - y.s || x.i - y.i);
+    const primero = blq[0].i;
+    blq.forEach(p => { p.circ = true; p.inicioRonda = p.i === primero; p.bloque = nombre; });
+    P.splice(ini, blq.length, ...blq);
+  });
   return P;
 }
 const V = { P: [], k: 0, fase: 'listo', fin: 0, resto: 0, pausa: false, tim: null, ult: -1, hechos: {}, valor: 0, ini: 0 };
 const uVoz = p => p.unidad === 's' ? 'segundos' : p.unidad === 'm' ? 'metros' : 'repeticiones';
 function anuncioEj(p, primero){
   const pre = primero ? 'Primer ejercicio: ' : 'Siguiente ejercicio: ';
+  if (p.e.voz && p.unidad !== 'fallo') return pre + p.e.voz;
   if (p.unidad === 'fallo') return pre + (p.e.voz || nombreVoz(p.e.n) + ', ' + p.txt) + (p.kg && !p.e.voz ? ' Con chaleco de ' + p.kg + ' kilos.' : '');
   if (p.hiit) return pre + 'intervalos. ' + p.N + ' rondas de ' + p.val + ' segundos, con ' + p.desc + ' de descanso. En bici, comba o sprint.';
   return pre + nombreVoz(p.e.n) + '. ' + p.N + ' por ' + p.val + (p.max ? ' a ' + p.max : '') + (p.unidad === 's' ? ' segundos' : p.unidad === 'm' ? ' metros' : '') + '.' +
     (p.kg ? ' Con chaleco de ' + p.kg + ' kilos.' : p.kgSug ? ' Con ' + p.kgSug + ' kilos.' : '') + (p.e.aviso ? ' ' + p.e.aviso : '');
 }
+// En un circuito se anuncia la ronda al empezarla y luego solo el ejercicio y su objetivo
+function anuncioCirc(p, primero){
+  const obj = p.val + (p.max ? ' a ' + p.max : '') + (p.unidad === 's' ? ' segundos' : ' repeticiones') + (/por lado\.?$/i.test(p.e.tip) ? ' por lado' : '');
+  return (p.inicioRonda ? (p.s === 1 && p.bloque ? p.bloque + '. ' : '') + 'Ronda ' + p.s + ' de ' + p.N + '. ' : '') +
+    (primero ? 'Primer ejercicio: ' : '') + nombreVoz(p.e.n) + ', ' + obj + '.' + (p.kg ? ' Con chaleco de ' + p.kg + ' kilos.' : '');
+}
 function textoSerie(p){
   if (p.unidad === 'fallo') return 'Una ronda';
-  return 'Serie ' + p.s + ' de ' + p.N + ' · ' + (p.unidad === 's' ? p.val + ' s' : (p.val + (p.max ? '-' + p.max : '') + (p.unidad === 'm' ? ' m' : ' reps'))) + (p.kg ? ' · chaleco ' + p.kg + ' kg' : p.kgSug ? ' · ' + p.kgSug + ' kg' : '');
+  return (p.circ ? 'Ronda ' : 'Serie ') + p.s + ' de ' + p.N + ' · ' + (p.unidad === 's' ? p.val + ' s' : (p.val + (p.max ? '-' + p.max : '') + (p.unidad === 'm' ? ' m' : ' reps'))) + (p.kg ? ' · chaleco ' + p.kg + ' kg' : p.kgSug ? ' · ' + p.kgSug + ' kg' : '');
 }
 function pintaVoz(){
   const p = V.P[V.k], f = V.fase;
@@ -1445,6 +1486,7 @@ function relojVoz(){
   if (resta !== V.ult){
     if (resta <= 3 && resta > 0) pitido(440, 0.12);
     if (f === 'descanso' && resta === 10 && p.desc >= 25) hablar('10 segundos');
+    if (f === 'trabajo' && p.val >= 240 && resta > 0 && resta < p.val && resta % 60 === 0) hablar('Quedan ' + segVoz(resta));
     if (f === 'trabajo' && resta === Math.floor(p.val / 2) && p.val >= 30 && /por (cada )?lado/i.test(p.e.tip)) hablar('Cambia de lado');
   }
   V.ult = resta;
@@ -1460,7 +1502,7 @@ function entrarSerie(k){
   const prev = V.P[V.k]; V.k = k; const p = V.P[k];
   const nuevo = k === 0 || !prev || prev.i !== p.i || V.fase === 'listo';
   if (nuevo || V.valor == null || !V.valor) V.valor = p.objetivo || p.val || 0;
-  let t = nuevo ? (k === 0 && RUTINAS[st.dia].voz && !st.descarga ? RUTINAS[st.dia].voz + ' ' : '') + anuncioEj(p, k === 0) + (p.N > 1 ? ' Serie ' + p.s + (p.s > 1 ? ' de ' + p.N : '') + '.' : '') : (p.hiit ? 'Ronda ' : 'Serie ') + p.s + ' de ' + p.N + '.';
+  let t = nuevo ? (k === 0 && RUTINAS[st.dia].voz && !st.descarga ? RUTINAS[st.dia].voz + ' ' : '') + (p.circ ? anuncioCirc(p, k === 0) : anuncioEj(p, k === 0) + (p.N > 1 ? ' Serie ' + p.s + (p.s > 1 ? ' de ' + p.N : '') + '.' : '')) : (p.hiit ? 'Ronda ' : 'Serie ') + p.s + ' de ' + p.N + '.';
   if (!nuevo && p.unidad === 'reps') t += ' ' + p.val + (p.max ? ' a ' + p.max : '') + ' repeticiones.';
   if (p.unidad === 's'){
     V.fase = 'prep'; V.fin = Date.now() + (nuevo ? 8000 : 4000); t += ' Prepárate.';
