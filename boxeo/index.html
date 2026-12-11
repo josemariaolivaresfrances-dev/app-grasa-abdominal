@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sombra de boxeo</title>
+<meta name="theme-color" content="#0b7a5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sombra">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#16181d;--mut:#5f6673;--ac:#0b7a5c;--ac2:#e0f2ec;--bd:#dfe3e8;--rojo:#d92d20;--rojo2:#fde8e7;--cuerpo:#2b3340;--guante:#1d4ed8;--escena:#eef1f4;--suelo:#d5dae1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111317;--card:#1b1e24;--tx:#eceef2;--mut:#9aa1ad;--ac:#3fc59a;--ac2:#173a2f;--bd:#2c313a;--rojo:#f97066;--rojo2:#3a1714;--cuerpo:#d5dae2;--guante:#60a5fa;--escena:#161a20;--suelo:#2c313a}}
+:root[data-theme=dark]{--bg:#111317;--card:#1b1e24;--tx:#eceef2;--mut:#9aa1ad;--ac:#3fc59a;--ac2:#173a2f;--bd:#2c313a;--rojo:#f97066;--rojo2:#3a1714;--cuerpo:#d5dae2;--guante:#60a5fa;--escena:#161a20;--suelo:#2c313a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+h1{font-size:22px;margin:0;flex:1}
+.semana{font-size:13px;color:var(--mut);text-align:right}
+.semana b{color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:12px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.escena{position:relative;background:var(--escena);border-radius:12px;overflow:hidden}
+svg{display:block;width:100%;height:auto;max-height:52vh}
+.etq{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+.contra{background:var(--rojo2);color:var(--rojo);font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
+.contra:empty{display:none}
+.cams{position:absolute;right:8px;bottom:8px;display:flex;gap:4px}
+.cams button{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 10px;font-size:13px;min-height:34px}
+.cams button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.nombre{font-size:21px;font-weight:800;margin:10px 2px 2px}
+.paso{display:flex;gap:10px;align-items:flex-start;background:var(--ac2);border-radius:12px;padding:10px 12px;margin-top:8px;font-weight:600;min-height:48px}
+.paso b{background:var(--ac);color:#fff;border-radius:999px;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.ctrl{display:flex;gap:8px;margin-top:10px}
+.ctrl button{flex:1;min-height:46px;border:0;border-radius:12px;font-weight:600;background:var(--ac2)}
+.ctrl button.pri{background:var(--ac);color:#fff}
+.sesion{display:none;margin-top:10px;border-top:1px solid var(--bd);padding-top:10px}
+.sesion.on{display:block}
+.reloj{display:flex;align-items:baseline;gap:10px}
+.reloj .t{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.reloj .q{color:var(--mut);font-size:15px}
+.barra{height:8px;background:var(--bd);border-radius:99px;overflow:hidden;margin:8px 0}
+.barra i{display:block;height:100%;background:var(--ac);width:0}
+.tabs{display:flex;gap:6px;margin:4px 0 10px}
+.tabs button{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 6px;min-height:52px;line-height:1.2}
+.tabs button small{display:block;color:var(--mut);font-size:12px}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tabs button.on small{color:#fff;opacity:.85}
+.semsel{display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:14px;color:var(--mut)}
+.semsel button{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;min-height:38px;font-size:14px}
+.semsel button.on{background:var(--tx);color:var(--bg)}
+.bloque{margin:14px 2px 6px;font-size:13px;font-weight:700;color:var(--mut)}
+.item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 10px;margin-bottom:6px;min-height:56px}
+.item.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
+.item .n{width:28px;height:28px;border-radius:999px;background:var(--ac2);color:var(--ac);font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px}
+.item .tx{flex:1}
+.item .tx small{display:block;color:var(--mut);font-size:13px}
+.item .d{color:var(--mut);font-size:14px;font-variant-numeric:tabular-nums}
+.tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.tag.def{background:var(--rojo2);color:var(--rojo)}
+.tag.atq{background:var(--ac2);color:var(--ac)}
+.empezar{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--ac);color:#fff;font-weight:800;font-size:18px;margin:6px 0 4px}
+.leyenda{font-size:13px;color:var(--mut);margin:8px 2px 0}
+.calma{margin:6px 0 0;padding-left:20px;color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>🥊 Sombra de boxeo</h1>
+  <div class="semana" id="hechas"></div>
+</header>
+
+<div class="card">
+  <div class="escena">
+    <svg id="lienzo" viewBox="0 0 240 230" aria-label="Muñeco haciendo el movimiento"></svg>
+    <div class="etq"><span class="contra" id="contra"></span></div>
+    <div class="cams" id="cams"></div>
+  </div>
+  <div class="nombre" id="nombre"></div>
+  <div class="paso" id="paso"></div>
+  <div class="ctrl">
+    <button id="bPlay" class="pri">⏸ Pausa</button>
+    <button id="bLento">🐢 Lento</button>
+    <button id="bVoz">🔊 Explícalo</button>
+  </div>
+  <div class="sesion" id="sesion">
+    <div class="reloj"><span class="t" id="rT">0:00</span><span class="q" id="rQ"></span></div>
+    <div class="barra"><i id="rB"></i></div>
+    <div class="ctrl" style="margin-top:4px">
+      <button id="bSig">⏭ Siguiente</button>
+      <button id="bParar">⏹ Terminar</button>
+    </div>
+  </div>
+  <p class="leyenda">Azul: tus guantes · Rojo: el golpe del rival · Toca cualquier ejercicio de abajo para verlo.</p>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="semsel" id="semsel"></div>
+<button class="empezar" id="bEmpezar">▶ Empezar sesión guiada</button>
+<div id="lista"></div>
+</main>
+
+<script>
+{
+// ================== Esqueleto en 3D (centímetros) ==================
+// x = izquierda del boxeador, y = arriba, z = hacia el rival. Guardia de diestro: pie izquierdo delante.
+// 0 cabeza, 1 cuello, 2 hombroI, 3 codoI, 4 guanteI, 5 hombroD, 6 codoD, 7 guanteD, 8 caderaI, 9 rodillaI, 10 pieI, 11 caderaD, 12 rodillaD, 13 pieD
+const G = [[0,166,0],[0,152,-1],[17,144,4],[23,121,17],[12,150,30],[-17,144,-6],[-19,121,6],[-7,150,21],[11,95,4],[16,52,20],[13,0,24],[-11,95,-4],[-16,51,-12],[-16,0,-26]];
+const SUP = [0,1,2,3,4,5,6,7];
+const cp = p => p.map(q => q.slice());
+function mover(p, dx, dy, dz){ // desplaza el tronco; los pies se quedan
+  const r = cp(p);
+  SUP.forEach(i => { r[i][0] += dx; r[i][1] += dy; r[i][2] += dz; });
+  [8,11].forEach(i => { r[i][0] += dx * .45; r[i][1] += dy * .8; r[i][2] += dz * .45; });
+  [9,12].forEach(i => { r[i][0] += dx * .2; r[i][1] += dy * .35; r[i][2] += dz * .2 + Math.abs(dy) * .35; });
+  return r;
+}
+function girar(p, g){ // gira el tronco; g>0 = hombro izquierdo hacia delante
+  const r = cp(p), t = g * Math.PI / 180;
+  const rot = (i, f) => { const [x,, z] = r[i], a = t * f; r[i][0] = x * Math.cos(a) - z * Math.sin(a); r[i][2] = z * Math.cos(a) + x * Math.sin(a); };
+  SUP.forEach(i => rot(i, 1)); [8,11].forEach(i => rot(i, .5));
+  return r;
+}
+function poner(p, c){ const r = cp(p); for (const i in c) r[i] = c[i].slice(); return r; }
+function pies(p, dxI, dzI, dxD, dzD){
+  const r = cp(p);
+  [[10,9,8,dxI,dzI],[13,12,11,dxD,dzD]].forEach(([a,b,c,dx,dz]) => { r[a][0]+=dx; r[a][2]+=dz; r[b][0]+=dx*.85; r[b][2]+=dz*.85; r[c][0]+=dx*.5; r[c][2]+=dz*.5; });
+  const mx = (dxI + dxD) / 4, mz = (dzI + dzD) / 4;
+  SUP.forEach(i => { r[i][0] += mx; r[i][2] += mz; });
+  return r;
+}
+
+// ================== Poses ==================
+const P = {};
+P.rebote = mover(G, 0, -6, 0);
+P.jab = poner(girar(G, 10), { 3: [11,145,50], 4: [5,146,80] });
+P.directo = poner(girar(mover(G, 0, -2, 6), -28), { 6: [-4,144,48], 7: [1,146,78], 4: [10,152,26] });
+P.gancho = poner(girar(G, -16), { 3: [32,148,26], 4: [8,151,44], 7: [-6,152,20] });
+P.gancho4 = poner(girar(G, -32), { 6: [-30,148,22], 7: [-4,151,46], 4: [12,152,26] });
+P.carga5 = poner(mover(G, 4, -8, 0), { 3: [22,116,22], 4: [16,124,32] });
+P.upper5 = poner(girar(mover(G, 2, -2, 0), -10), { 3: [18,128,34], 4: [8,154,40] });
+P.carga6 = poner(mover(G, -4, -8, 0), { 6: [-18,114,12], 7: [-10,122,24] });
+P.upper6 = poner(girar(G, -26), { 6: [-8,128,32], 7: [1,154,42], 4: [10,152,26] });
+P.esqD = girar(mover(G, -15, -10, 3), -10);
+P.esqI = girar(mover(G, 13, -10, 4), 14);
+P.bajoD = mover(G, -13, -30, 5);
+P.bajo = mover(G, 0, -36, 7);
+P.bajoI = mover(G, 13, -30, 5);
+P.bloq = poner(mover(girar(G, -6), 0, -4, 0), { 3: [27,146,14], 4: [17,168,7] });
+P.parada = poner(G, { 6: [-9,132,26], 7: [7,154,42] });
+P.atras = girar(mover(G, 0, -3, -18), -4);
+P.ladoI = pies(G, 22, 0, 0, 0); P.ladoI2 = pies(G, 22, 0, 22, 0);
+P.ladoD = pies(G, 0, 0, -22, 0); P.ladoD2 = pies(G, -22, 0, -22, 0);
+P.adel = pies(G, 0, 22, 0, 0); P.adel2 = pies(G, 0, 22, 0, 22);
+P.atr = pies(G, 0, 0, 0, -22); P.atr2 = pies(G, 0, -22, 0, -22);
+
+// ================== Movimientos ==================
+// k: [pose, segundos para llegar, segundos quieto, nº de paso]. golpe: lo que lanza el rival (segundos dentro del movimiento)
+const M = {
+  rebote: { n: 'Rebote en guardia', tipo: 'pies', voz: 'Rebota suave en guardia',
+    pasos: ['Guardia: pie izquierdo delante, manos en la cara, barbilla abajo.', 'Rebota sobre la punta de los pies, suave y relajado.'],
+    k: [[G,.25,.05,0],[P.rebote,.25,.05,1],[G,.25,.05,1],[P.rebote,.25,.05,1]] },
+  adelante: { n: 'Paso adelante y atrás', tipo: 'pies', voz: 'Paso adelante y atrás',
+    pasos: ['Guardia.', 'Adelante: empuja con el pie de atrás y avanza el de delante.', 'El de atrás le sigue: misma distancia.', 'Atrás: primero sale el pie de atrás y le sigue el de delante.'],
+    k: [[G,.3,.3,0],[P.adel,.25,.05,1],[P.adel2,.25,.3,2],[P.atr,.25,.05,3],[G,.25,.4,3]] },
+  lateral: { n: 'Paso lateral', tipo: 'def', voz: 'Paso lateral', contra: 'salir de la línea',
+    pasos: ['Guardia con los pies a la anchura de los hombros.', 'Hacia la izquierda: primero el pie izquierdo.', 'El derecho le sigue, sin cruzar nunca los pies.', 'Hacia la derecha: primero el pie derecho.'],
+    k: [[G,.3,.3,0],[P.ladoI,.25,.05,1],[P.ladoI2,.25,.3,2],[P.ladoI,.25,.05,3],[G,.25,.3,3]] },
+  j1: { n: '1 · Jab', tipo: 'atq', voz: 'Uno, jab',
+    pasos: ['Guardia.', 'Estira el brazo de delante girando el puño. El hombro protege la barbilla.', 'Vuelve igual de rápido a la cara.'],
+    k: [[G,.3,.3,0],[P.jab,.14,.12,1],[G,.2,.3,2]] },
+  j2: { n: '2 · Directo', tipo: 'atq', voz: 'Dos, directo',
+    pasos: ['Guardia.', 'Gira cadera y pie de atrás y lanza la mano derecha recta. La izquierda se queda en la cara.', 'Vuelve a la guardia.'],
+    k: [[G,.3,.3,0],[P.directo,.16,.12,1],[G,.22,.3,2]] },
+  j3: { n: '3 · Gancho de delante', tipo: 'atq', voz: 'Tres, gancho',
+    pasos: ['Guardia.', 'Codo a la altura del puño, brazo en ángulo recto. Gira el tronco y el pie de delante.', 'Vuelve a la guardia.'],
+    k: [[G,.3,.3,0],[P.gancho,.18,.12,1],[G,.22,.3,2]] },
+  j4: { n: '4 · Gancho de atrás', tipo: 'atq', voz: 'Cuatro, gancho de atrás',
+    pasos: ['Guardia.', 'Brazo derecho en ángulo recto, gira la cadera hacia la izquierda.', 'Vuelve a la guardia.'],
+    k: [[G,.3,.3,0],[P.gancho4,.2,.12,1],[G,.22,.3,2]] },
+  j5: { n: '5 · Uppercut de delante', tipo: 'atq', voz: 'Cinco, uppercut',
+    pasos: ['Guardia.', 'Baja un poco con las rodillas hacia la izquierda.', 'Sube el puño de abajo arriba empujando con las piernas.', 'Vuelve a la guardia.'],
+    k: [[G,.3,.3,0],[P.carga5,.15,.05,1],[P.upper5,.14,.12,2],[G,.22,.3,3]] },
+  j6: { n: '6 · Uppercut de atrás', tipo: 'atq', voz: 'Seis, uppercut de atrás',
+    pasos: ['Guardia.', 'Baja un poco con las rodillas hacia la derecha.', 'Sube la mano derecha de abajo arriba girando la cadera.', 'Vuelve a la guardia.'],
+    k: [[G,.3,.3,0],[P.carga6,.15,.05,1],[P.upper6,.14,.12,2],[G,.22,.3,3]] },
+  esquiva: { n: 'Esquiva lateral', tipo: 'def', voz: 'Esquiva', contra: 'contra el jab',
+    pasos: ['Guardia, mirando al rival.', 'Dobla un poco las rodillas y gira el tronco: la cabeza sale por fuera del puño.', 'El golpe pasa al lado. No te mueves de sitio.', 'Vuelve a la guardia.'],
+    k: [[G,.4,.35,0],[P.esqD,.22,.4,1],[P.esqD,.01,.15,2],[G,.3,.3,3]],
+    golpe: { tipo: 'recto', desde: .55, hasta: 1.0 } },
+  esquivaI: { n: 'Esquiva por fuera', tipo: 'def', voz: 'Esquiva por fuera', contra: 'contra el directo',
+    pasos: ['Guardia.', 'Rodillas un poco dobladas, la cabeza sale hacia tu izquierda.', 'El directo pasa por tu derecha.', 'Vuelve a la guardia.'],
+    k: [[G,.4,.35,0],[P.esqI,.22,.4,1],[P.esqI,.01,.15,2],[G,.3,.3,3]],
+    golpe: { tipo: 'recto', desde: .55, hasta: 1.0, x: -6 } },
+  atras: { n: 'Paso atrás de cintura', tipo: 'def', voz: 'Atrás', contra: 'contra el jab',
+    pasos: ['Guardia.', 'Echa el peso al pie de atrás y retira la cabeza.', 'El golpe se queda corto.', 'Vuelve con el peso al centro.'],
+    k: [[G,.4,.35,0],[P.atras,.22,.4,1],[P.atras,.01,.15,2],[G,.3,.3,3]],
+    golpe: { tipo: 'corto', desde: .55, hasta: 1.0 } },
+  bloqueo: { n: 'Bloqueo alto', tipo: 'def', voz: 'Bloquea', contra: 'contra el gancho',
+    pasos: ['Guardia.', 'Sube el codo y pega el guante a la sien, como si te peinaras.', 'Aguanta con el brazo, barbilla abajo.', 'Baja la mano a la guardia.'],
+    k: [[G,.4,.35,0],[P.bloq,.18,.5,1],[P.bloq,.01,.2,2],[G,.28,.3,3]],
+    golpe: { tipo: 'gancho-bloq', desde: .6, hasta: 1.0 } },
+  parada: { n: 'Parada', tipo: 'def', voz: 'Para', contra: 'contra el jab',
+    pasos: ['Guardia, mano derecha junto a la barbilla.', 'Con la palma, un toque corto al puño del rival hacia el lado.', 'El golpe sale desviado.', 'La mano vuelve enseguida a la cara.'],
+    k: [[G,.4,.3,0],[P.parada,.15,.25,1],[P.parada,.01,.15,2],[G,.22,.3,3]],
+    golpe: { tipo: 'recto-desv', desde: .45, hasta: .85 } },
+  u: { n: 'Agacharse en U', tipo: 'def', voz: 'Agáchate', contra: 'contra el gancho',
+    pasos: ['Guardia.', 'Baja doblando las rodillas, no la espalda, con la cabeza hacia un lado.', 'Cruza por debajo: el gancho pasa por encima.', 'Sube por el otro lado a la guardia.'],
+    k: [[G,.4,.3,0],[P.bajoD,.3,.05,1],[P.bajo,.22,0,2],[P.bajoI,.22,.1,2],[G,.35,.3,3]],
+    golpe: { tipo: 'gancho', desde: .7, hasta: 1.3 } }
+};
+const SOLO = Object.keys(M);
+// Combos: lista de movimientos que se encadenan
+const COMBO = (ids, n, voz) => ({ ids, n, voz });
+
+// ================== Plan: 2 sombras por semana ==================
+// Asaltos según las semanas: [A, B] = [asaltos, minutos]
+const SEMANAS = [{ n: 'Sem. 1-2', A: [3, 2], B: [3, 3] }, { n: 'Sem. 3-4', A: [4, 2], B: [4, 3] }, { n: 'Sem. 5+', A: [4, 3], B: [5, 3] }];
+const PLAN = {
+  A: { n: 'Sombra A', sub: 'Sencilla', desc: 'Lo básico bien hecho: guardia, pies, 1-2 y tus dos primeras defensas.',
+    calentar: [['rebote', 60], ['adelante', 60], ['lateral', 60]],
+    tecnica: [['j1', 60], ['j2', 60], ['esquiva', 60], ['bloqueo', 60]],
+    combos: [COMBO(['j1'], '1'), COMBO(['j1','j2'], '1-2'), COMBO(['j1','esquiva'], '1 y esquiva'), COMBO(['bloqueo','j2'], 'Bloqueo y 2'), COMBO(['j1','j2','atras'], '1-2 y atrás'), COMBO(['j1','lateral'], '1 y sal de lado')] },
+  B: { n: 'Sombra B', sub: 'Combo avanzado', desc: 'Ganchos, uppercuts y defensa encadenada: golpeas, te defiendes y contestas.',
+    calentar: [['rebote', 60], ['lateral', 60], [{ ids: ['j1','j2'], n: '1-2 suave' }, 60]],
+    tecnica: [['j3', 60], ['j6', 60], ['parada', 60], ['u', 60]],
+    combos: [COMBO(['j1','j2','j3'], '1-2-3'), COMBO(['j1','j2','u','j2'], '1-2, agáchate, 2'), COMBO(['parada','j2','j3','j2'], 'Para, 2-3-2'), COMBO(['esquiva','j6','j3','lateral'], 'Esquiva, 6-3 y sal de lado'), COMBO(['bloqueo','j3','j2','atras'], 'Bloqueo, 3-2 y atrás'), COMBO(['j1','esquivaI','j4','j3'], '1, esquiva por fuera, 4-3')] }
+};
+const CALMA = ['Respira hondo 5 veces.', 'Estira hombros y pecho.', 'Estira gemelos y cuádriceps.', 'Gira el cuello despacio.'];
+
+// ================== Dibujo ==================
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('lienzo');
+const mk = (tag, a, padre = svg) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); padre.append(e); return e; };
+const suelo = mk('ellipse', { cx: 120, cy: 214, rx: 70, ry: 10, fill: 'var(--suelo)' });
+const sombra = mk('ellipse', { cy: 214, rx: 30, ry: 5, fill: '#000', opacity: .18 });
+const capa = mk('g', {});
+const rastro = mk('path', { fill: 'none', stroke: 'var(--rojo)', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 });
+const rival = mk('circle', { fill: 'var(--rojo)', stroke: '#fff', 'stroke-width': 2, opacity: 0 });
+const aviso = mk('text', { 'font-size': 14, 'font-weight': 800, fill: 'var(--rojo)', 'text-anchor': 'end', x: 232, y: 46, opacity: 0 });
+const L = (w, c) => mk('line', { stroke: c, 'stroke-width': w, 'stroke-linecap': 'round' }, capa);
+// piezas: [articulación a, b, grosor, color]
+const PIEZAS = [[8,9,11,'var(--ac)'],[9,10,8,'var(--cuerpo)'],[11,12,11,'var(--ac)'],[12,13,8,'var(--cuerpo)'],[2,3,8,'var(--cuerpo)'],[3,4,7,'var(--cuerpo)'],[5,6,8,'var(--cuerpo)'],[6,7,7,'var(--cuerpo)'],[1,0,7,'var(--cuerpo)']]
+  .map(([a, b, w, c]) => ({ a, b, w, el: L(w, c) }));
+const tronco = mk('polygon', { fill: 'var(--cuerpo)', stroke: 'var(--cuerpo)', 'stroke-width': 6, 'stroke-linejoin': 'round' }, capa);
+const pantalon = mk('polygon', { fill: 'var(--ac)', stroke: 'var(--ac)', 'stroke-width': 4, 'stroke-linejoin': 'round' }, capa);
+const cabeza = mk('circle', { fill: 'var(--cuerpo)' }, capa);
+const cara = mk('circle', { fill: 'var(--escena)', opacity: .35 }, capa);
+const guantes = [4, 7].map(j => ({ j, el: mk('circle', { fill: 'var(--guante)' }, capa) }));
+const zapas = [10, 13].map(j => ({ j, el: mk('ellipse', { fill: 'var(--cuerpo)' }, capa) }));
+
+let yaw = 35;
+const ESC = 1.12, SUELO_Y = 214;
+function proy([x, y, z]){
+  const a = yaw * Math.PI / 180, sx = x * Math.cos(a) + z * Math.sin(a), d = z * Math.cos(a) - x * Math.sin(a), f = 500 / (500 - d);
+  return [120 + sx * ESC * f, SUELO_Y - y * ESC * f, d, f];
+}
+function pinta(J){
+  const Q = J.map(proy), orden = [];
+  const pt = i => Q[i][0].toFixed(1) + ',' + Q[i][1].toFixed(1);
+  PIEZAS.forEach(p => {
+    const [x1, y1, d1, f1] = Q[p.a], [x2, y2, d2] = Q[p.b];
+    p.el.setAttribute('x1', x1); p.el.setAttribute('y1', y1); p.el.setAttribute('x2', x2); p.el.setAttribute('y2', y2);
+    p.el.setAttribute('stroke-width', p.w * f1);
+    orden.push([p.el, (d1 + d2) / 2]);
+  });
+  tronco.setAttribute('points', [2, 5, 11, 8].map(pt).join(' ')); orden.push([tronco, (Q[2][2] + Q[5][2]) / 2 - 2]);
+  const muslo = (c, r) => [J[c][0] + (J[r][0] - J[c][0]) * .35, J[c][1] + (J[r][1] - J[c][1]) * .35, J[c][2] + (J[r][2] - J[c][2]) * .35];
+  pantalon.setAttribute('points', [J[8], J[11], muslo(11, 12), [(J[8][0] + J[11][0]) / 2, J[8][1] - 20, (J[8][2] + J[11][2]) / 2], muslo(8, 9)].map(proy).map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' '));
+  orden.push([pantalon, (Q[8][2] + Q[11][2]) / 2 - 1]);
+  const [hx, hy, hd, hf] = Q[0];
+  cabeza.setAttribute('cx', hx); cabeza.setAttribute('cy', hy); cabeza.setAttribute('r', 11 * ESC * hf); orden.push([cabeza, hd]);
+  const fc = proy([J[0][0], J[0][1] + 1, J[0][2] + 8]);
+  cara.setAttribute('cx', fc[0]); cara.setAttribute('cy', fc[1]); cara.setAttribute('r', 6 * ESC * hf);
+  cara.setAttribute('opacity', fc[2] > hd ? .35 : 0); orden.push([cara, hd + .5]);
+  guantes.forEach(g => { const [x, y, d, f] = Q[g.j]; g.el.setAttribute('cx', x); g.el.setAttribute('cy', y); g.el.setAttribute('r', 7.5 * ESC * f); orden.push([g.el, d + 3]); });
+  zapas.forEach(z => { const [x, y, d, f] = Q[z.j]; z.el.setAttribute('cx', x + 4 * Math.sin(yaw * Math.PI / 180)); z.el.setAttribute('cy', y - 2); z.el.setAttribute('rx', 7 * f); z.el.setAttribute('ry', 3.5 * f); orden.push([z.el, d]); });
+  orden.sort((a, b) => a[1] - b[1]).forEach(([el, d]) => {
+    capa.append(el);
+    if (el !== cara) el.style.opacity = d < -8 && el.tagName === 'line' ? .75 : 1;
+  });
+  sombra.setAttribute('cx', (Q[10][0] + Q[13][0]) / 2); sombra.setAttribute('rx', Math.abs(Q[10][0] - Q[13][0]) / 2 + 16);
+}
+
+// ================== Línea de tiempo ==================
+const suave = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;
+let tl = null;
+function construir(ids){
+  // encadena movimientos; cada uno empieza y acaba en guardia (en un combo se salta la guardia inicial)
+  const tramos = [], golpes = []; let t = 0;
+  ids.forEach((id, n) => {
+    const m = M[id], ks = n ? m.k.slice(1) : m.k, inicio = n ? t - (m.k[0][1] + m.k[0][2]) : t;
+    ks.forEach(([pose, tr, q, paso]) => { tramos.push({ t, pose, tr, paso, id }); t += tr + q; });
+    if (m.golpe) golpes.push({ ...m.golpe, desde: inicio + m.golpe.desde, hasta: inicio + m.golpe.hasta });
+  });
+  return { tramos, golpes, total: t + (ids.length > 1 ? .7 : 0) };
+}
+function estado(t){
+  const tr = tl.tramos;
+  for (let i = tr.length - 1; i >= 0; i--){
+    if (t >= tr[i].t){
+      const prev = i ? tr[i - 1].pose : tr[tr.length - 1].pose, e = suave(tr[i].tr ? Math.min(1, (t - tr[i].t) / tr[i].tr) : 1);
+      return { J: tr[i].pose.map((d, q) => d.map((v, c) => prev[q][c] + (v - prev[q][c]) * e)), paso: tr[i].paso, id: tr[i].id };
+    }
+  }
+  return { J: G, paso: 0, id: tr[0].id };
+}
+function pintaGolpe(t){
+  [rival, rastro, aviso].forEach(e => e.setAttribute('opacity', 0));
+  const g = tl.golpes.find(g => t > g.desde - .3 && t < g.hasta + .35); if (!g) return;
+  const x = Math.max(0, Math.min(1, (t - g.desde) / (g.hasta - g.desde))), e = suave(x);
+  const vis = t > g.hasta ? 1 - (t - g.hasta) / .35 : t < g.desde ? 1 - (g.desde - t) / .3 : 1;
+  let p, ini, txt = '';
+  if (g.tipo === 'gancho' || g.tipo === 'gancho-bloq'){
+    // arco alrededor de la cabeza, entrando por la izquierda del boxeador
+    const a = e * 200 * Math.PI / 180;
+    p = g.tipo === 'gancho' ? [70 * Math.cos(a), 164, 20 + 40 * Math.sin(a)] : [26 + 50 * (1 - e), 166, 10 + 50 * (1 - e)];
+    ini = g.tipo === 'gancho' ? [70, 164, 20] : [76, 166, 60];
+    txt = g.tipo === 'gancho' ? '¡por encima!' : '¡bloqueado!';
+  } else {
+    const fx = g.x || 0;
+    let z = 140 - 132 * e, x0 = fx;
+    if (g.tipo === 'corto') z = 140 - 105 * e;
+    p = [x0, 162, z]; ini = [fx, 160, 140];
+    if (g.tipo === 'recto-desv' && x > .5){ const d = (x - .5) / .5; p = [x0 + 34 * d, 162, 40 - 20 * d]; }
+    txt = g.tipo === 'corto' ? '¡corto!' : g.tipo === 'recto-desv' ? '¡desviado!' : '¡al aire!';
+  }
+  const [cx, cy, , f] = proy(p), [ix, iy] = proy(ini);
+  rival.setAttribute('cx', cx); rival.setAttribute('cy', cy); rival.setAttribute('r', 9 * ESC * f); rival.setAttribute('opacity', vis);
+  rastro.setAttribute('d', `M${ix} ${iy} L${cx} ${cy}`); rastro.setAttribute('opacity', .3 * vis);
+  if (x > .8){ aviso.textContent = txt; aviso.setAttribute('opacity', vis); }
+}
+
+// ================== Reproductor ==================
+const $ = id => document.getElementById(id);
+let actual = null, t0 = performance.now(), pausa = false, tPausa = 0, vel = 1, ultimo = '';
+function ver(obj){ // obj = id de movimiento o combo {ids, n}
+  actual = typeof obj === 'string' ? { ids: [obj], n: M[obj].n } : obj;
+  tl = construir(actual.ids); t0 = performance.now(); ultimo = '';
+  $('nombre').textContent = actual.n.length < 4 ? 'Combo ' + actual.n : actual.n;
+  if (pausa) $('bPlay').click();
+}
+function frame(now){
+  if (!pausa && tl){
+    const t = (Math.max(0, now - t0) / 1000 * vel) % tl.total;
+    const { J, paso, id } = estado(t);
+    pinta(J); pintaGolpe(t);
+    const clave = id + paso;
+    if (clave !== ultimo){
+      ultimo = clave; const m = M[id];
+      $('paso').innerHTML = actual.ids.length > 1
+        ? `<b>${actual.ids.indexOf(id) + 1}</b><span>${m.n}${m.contra ? ' · ' + m.contra : ''}</span>`
+        : `<b>${paso + 1}</b><span>${m.pasos[paso]}</span>`;
+      $('contra').textContent = m.contra || '';
+    }
+  }
+  requestAnimationFrame(frame);
+}
+$('bPlay').onclick = () => {
+  const ahora = performance.now();
+  if (pausa){ t0 += ahora - tPausa; pausa = false; $('bPlay').textContent = '⏸ Pausa'; }
+  else { tPausa = ahora; pausa = true; $('bPlay').textContent = '▶ Seguir'; }
+};
+$('bLento').onclick = () => {
+  const ahora = performance.now(), t = (ahora - t0) / 1000 * vel;
+  vel = vel === 1 ? .35 : 1; t0 = ahora - t / vel * 1000;
+  $('bLento').textContent = vel === 1 ? '🐢 Lento' : '🐇 Normal';
+};
+let vozES = null;
+const cargarVoz = () => { try { vozES = speechSynthesis.getVoices().find(v => /^es/i.test(v.lang)) || null; } catch(e){} };
+if ('speechSynthesis' in window){ cargarVoz(); speechSynthesis.onvoiceschanged = cargarVoz; }
+function hablar(t){
+  if (!('speechSynthesis' in window) || !t) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = vozES ? vozES.lang : 'es-ES'; if (vozES) u.voice = vozES; speechSynthesis.speak(u); } catch(e){}
+}
+$('bVoz').onclick = () => {
+  if (actual.ids.length > 1) hablar('Combo: ' + actual.ids.map(i => M[i].n.replace(/^\d · /, '')).join(', ') + '.');
+  else { const m = M[actual.ids[0]]; hablar(m.n.replace(/^\d · /, '') + (m.contra ? ', ' + m.contra : '') + '. ' + m.pasos.join(' ')); }
+};
+const CAMS = [['Frente', 0], ['3/4', 35], ['Lado', 88]];
+$('cams').innerHTML = CAMS.map(([n, a]) => `<button data-a="${a}" class="${a === yaw ? 'on' : ''}">${n}</button>`).join('');
+$('cams').querySelectorAll('button').forEach(b => b.onclick = () => { yaw = +b.dataset.a; $('cams').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
+
+// ================== Guardado (solo en este móvil) ==================
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+function semanaDe(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); }
+let hist = leer('bx_hechas', []), sem = leer('bx_sem', 0), plan = leer('bx_plan', 'A');
+function pintaHechas(){
+  const s = semanaDe(new Date()), h = hist.filter(x => x.s === s).map(x => x.p);
+  $('hechas').innerHTML = 'Esta semana<br>' + ['A', 'B'].map(p => `<b>${p} ${h.includes(p) ? '✓' : '○'}</b>`).join(' &nbsp;');
+}
+
+// ================== Lista ordenada ==================
+const dur = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+function pasosSesion(p){
+  const P_ = PLAN[p], [n, min] = SEMANAS[sem][p], r = [];
+  P_.calentar.forEach(([o, s]) => r.push({ b: '1. Calentamiento', o, s, tipo: 'calentar' }));
+  P_.tecnica.forEach(([o, s]) => r.push({ b: '2. Técnica (despacio, mirando al muñeco)', o, s, tipo: 'tecnica' }));
+  for (let i = 1; i <= n; i++){
+    r.push({ b: `3. Asaltos de sombra (${n} × ${min} min)`, o: null, s: min * 60, tipo: 'asalto', i, n });
+    if (i < n) r.push({ b: `3. Asaltos de sombra (${n} × ${min} min)`, o: null, s: 60, tipo: 'descanso' });
+  }
+  r.push({ b: '4. Vuelta a la calma', o: null, s: 120, tipo: 'calma' });
+  return r;
+}
+const nombreDe = o => typeof o === 'string' ? M[o].n : o.n;
+function pintaLista(){
+  $('tabs').innerHTML = ['A', 'B'].map(p => `<button data-p="${p}" class="${p === plan ? 'on' : ''}">${PLAN[p].n}<small>${PLAN[p].sub}</small></button>`).join('');
+  $('tabs').querySelectorAll('button').forEach(b => b.onclick = () => { plan = b.dataset.p; guardar('bx_plan', plan); pintaLista(); ver(PLAN[plan].tecnica[0][0]); });
+  $('semsel').innerHTML = 'Progresión: ' + SEMANAS.map((s, i) => `<button data-i="${i}" class="${i === sem ? 'on' : ''}">${s.n}</button>`).join('');
+  $('semsel').querySelectorAll('button').forEach(b => b.onclick = () => { sem = +b.dataset.i; guardar('bx_sem', sem); pintaLista(); });
+  const ps = pasosSesion(plan), P_ = PLAN[plan];
+  let html = `<p class="leyenda" style="margin:0 2px 4px">${P_.desc} Total ≈ ${Math.round(ps.reduce((a, x) => a + x.s, 0) / 60)} min.</p>`, bloque = '', num = 0;
+  ps.forEach((x, i) => {
+    if (x.tipo === 'descanso') return;
+    if (x.b !== bloque){ bloque = x.b; html += `<div class="bloque">${bloque}</div>`; }
+    num++;
+    if (x.tipo === 'asalto') html += `<div class="item" style="cursor:default"><span class="n">${x.i}</span><span class="tx">Asalto ${x.i}<small>El móvil te canta los combos. 1 min de descanso entre asaltos.</small></span><span class="d">${dur(x.s)}</span></div>`;
+    else if (x.tipo === 'calma') html += `<div class="item" style="cursor:default"><span class="n">✓</span><span class="tx">Estiramientos<ul class="calma">${CALMA.map(c => `<li>${c}</li>`).join('')}</ul></span><span class="d">${dur(x.s)}</span></div>`;
+    else {
+      const o = x.o, m = typeof o === 'string' ? M[o] : null, tag = m && m.tipo === 'def' ? '<span class="tag def">DEFENSA</span>' : m && m.tipo === 'atq' ? '<span class="tag atq">ATAQUE</span>' : '';
+      html += `<button class="item" data-i="${i}"><span class="n">${num}</span><span class="tx">${nombreDe(o)}${tag}<small>${m ? (m.contra ? m.contra[0].toUpperCase() + m.contra.slice(1) : m.pasos[1]) : 'Suave, para soltar los brazos'}</small></span><span class="d">${dur(x.s)}</span></button>`;
+    }
+  });
+  html += `<div class="bloque">Combos que te cantará en los asaltos</div>`;
+  P_.combos.forEach((c, i) => {
+    const defs = c.ids.filter(id => M[id].tipo === 'def').length;
+    html += `<button class="item" data-c="${i}"><span class="n">${i + 1}</span><span class="tx">${c.n}<small>${c.ids.map(id => M[id].n.replace(/^\d · /, '')).join(' → ')}</small></span>${defs ? '<span class="tag def">DEF</span>' : ''}</button>`;
+  });
+  $('lista').innerHTML = html;
+  $('lista').querySelectorAll('button.item').forEach(b => b.onclick = () => {
+    $('lista').querySelectorAll('.item').forEach(x => x.classList.remove('on')); b.classList.add('on');
+    ver(b.dataset.c != null ? P_.combos[+b.dataset.c] : ps[+b.dataset.i].o);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+}
+
+// ================== Sesión guiada ==================
+let ses = null, wake = null, actx = null;
+function pitido(f = 880, d = .15, veces = 1){
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    for (let i = 0; i < veces; i++){
+      const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * .28;
+      o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.4, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + d + .4);
+      o.start(t); o.stop(t + d + .45);
+    }
+  } catch(e){}
+}
+const campana = () => { pitido(1200, .3, 3); try { navigator.vibrate && navigator.vibrate([300, 100, 300]); } catch(e){} };
+function textoPaso(x){
+  if (x.tipo === 'asalto') return `Asalto ${x.i} de ${x.n}. ¡Vamos!`;
+  if (x.tipo === 'descanso') return 'Descanso, un minuto. Respira.';
+  if (x.tipo === 'calma') return 'Muy bien. Vuelta a la calma: ' + CALMA.join(' ');
+  return nombreDe(x.o).replace(/^\d · /, '') + '. ' + (typeof x.o === 'string' ? M[x.o].pasos.slice(1).join(' ') : '');
+}
+async function empezar(){
+  ses = { pasos: pasosSesion(plan), i: -1, plan };
+  $('sesion').classList.add('on'); $('bEmpezar').style.display = 'none';
+  try { wake = await navigator.wakeLock?.request('screen'); } catch(e){}
+  hablar(`${PLAN[plan].n}. ${PLAN[plan].sub}. Empezamos con el calentamiento.`);
+  setTimeout(() => siguiente(), 3500);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function siguiente(){
+  if (!ses) return;
+  ses.i++;
+  if (ses.i >= ses.pasos.length) return terminar(true);
+  const x = ses.pasos[ses.i]; ses.ini = performance.now(); ses.fin = ses.ini + x.s * 1000; ses.prox = 0; ses.ci = 0; ses.aviso10 = false;
+  if (x.tipo === 'asalto' || x.tipo === 'descanso') campana(); else pitido(660, .12, 2);
+  if (x.tipo === 'asalto') setTimeout(() => cantar(), 1500); else if (x.o) ver(x.o); else ver('rebote');
+  $('rQ').textContent = x.tipo === 'asalto' ? `Asalto ${x.i}/${x.n}` : x.tipo === 'descanso' ? 'Descanso' : x.tipo === 'calma' ? 'Vuelta a la calma' : nombreDe(x.o);
+  hablar(textoPaso(x));
+}
+function cantar(){
+  const x = ses && ses.pasos[ses.i]; if (!x || x.tipo !== 'asalto') return;
+  const c = PLAN[ses.plan].combos[ses.ci++ % PLAN[ses.plan].combos.length];
+  ver(c); hablar(c.voz || c.n);
+  ses.prox = performance.now() + (tl.total * 2 + 2.5) * 1000; // lo ves dos veces y cambia
+}
+function terminar(completa){
+  if (completa){
+    const s = semanaDe(new Date());
+    if (!hist.some(h => h.s === s && h.p === ses.plan)) hist.push({ s, p: ses.plan, f: Date.now() });
+    guardar('bx_hechas', hist.slice(-60)); pintaHechas(); campana(); hablar('Sesión terminada. ¡Buen trabajo!');
+  } else { try { speechSynthesis.cancel(); } catch(e){} }
+  ses = null; $('sesion').classList.remove('on'); $('bEmpezar').style.display = '';
+  try { wake && wake.release(); } catch(e){} wake = null;
+}
+setInterval(() => {
+  if (!ses || ses.i < 0) return;
+  const ahora = performance.now(), x = ses.pasos[ses.i], queda = Math.max(0, ses.fin - ahora) / 1000;
+  $('rT').textContent = dur(Math.ceil(queda)); $('rB').style.width = (100 * (1 - queda / x.s)) + '%';
+  if (x.tipo === 'asalto' && !ses.aviso10 && queda <= 10){ ses.aviso10 = true; pitido(1000, .08, 2); hablar('¡Diez segundos, a tope!'); }
+  if (x.tipo === 'asalto' && ses.prox && ahora > ses.prox && queda > 6) cantar();
+  if (queda <= 0) siguiente();
+}, 250);
+$('bEmpezar').onclick = empezar;
+$('bSig').onclick = () => siguiente();
+$('bParar').onclick = () => terminar(false);
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+pintaHechas(); pintaLista(); ver(PLAN[plan].tecnica[0][0]); requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
