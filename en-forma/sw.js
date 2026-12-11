@@ -1,5 +1,5 @@
 // En forma en casa: guarda la app en el móvil para que funcione sin internet.
-const VERSION = 'enforma-v2';
+const VERSION = 'enforma-v3';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
