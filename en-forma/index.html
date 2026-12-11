@@ -201,7 +201,7 @@ const animo = ()=> ANIMO[Math.floor(Math.random()*ANIMO.length)];
 
 /* =================== Estado en el móvil =================== */
 const KEY='enforma-v1';
-const BASE={ok:false,nombre:'',hechas:0,dia:0,semana:null,voz:true,letra:1,log:[],instOculta:false};
+const BASE={ok:false,nombre:'',hechas:0,dia:0,semana:null,voz:true,letra:1,log:[],inst:false};
 let S=load();
 function load(){ try{ return Object.assign({},BASE,JSON.parse(localStorage.getItem(KEY)||'{}')); }catch(e){ return Object.assign({},BASE); } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
@@ -232,17 +232,23 @@ let promptInstalar=null;
 window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); promptInstalar=e; if(!ses && S.ok) inicio(); });
 const instalada = ()=> window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+window.addEventListener('appinstalled', ()=>{ S.inst=true; save(); promptInstalar=null; if(!ses && S.ok) inicio(); });
+const ahoraNo = ()=>{ try{ return sessionStorage.getItem('enforma-ahora-no')==='1'; }catch(e){ return false; } };
+// Se muestra cada vez que abre la app en el navegador, hasta que la pone en la pantalla de inicio.
 function tarjetaInstalar(){
-  if(instalada() || S.instOculta) return '';
-  const como = promptInstalar ? '<button class="primary" id="inst">📲 Ponerla en mi pantalla</button>'
-    : esIOS ? '<p>Toca el botón <b>Compartir</b> (el cuadrado con la flecha ⬆️) y luego <b>«Añadir a pantalla de inicio»</b>.</p>'
-    : '<p>Toca los <b>tres puntos ⋮</b> de arriba a la derecha y luego <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.</p>';
-  return `<div class="card" style="border-color:var(--sun)"><p style="margin-top:0"><b>Consejo:</b> pon la app en la pantalla de tu móvil para abrirla con un toque, como cualquier otra.</p>${como}
-    <button class="outline" id="instNo" style="min-height:52px;font-size:.9rem">Ya está, no mostrar más</button></div>`;
+  if(instalada() || ahoraNo()) return '';
+  if(S.inst) return `<div class="card" style="border:3px solid var(--sun)"><p style="margin:0"><b>📲 Ya tienes la app en tu móvil.</b> La próxima vez, ábrela tocando el icono verde <b>«En forma»</b> de tu pantalla.</p></div>`;
+  const pasos = promptInstalar ? '<p>Solo tienes que tocar este botón:</p><button class="primary" id="inst">📲 Poner en mi pantalla</button>'
+    : esIOS ? `<ol class="pasos"><li>Toca el botón <b>Compartir</b>: un cuadrado con una flecha hacia arriba ⬆️ (en Safari está abajo).</li><li>Baja y toca <b>«Añadir a pantalla de inicio»</b>.</li><li>Toca <b>«Añadir»</b>, arriba a la derecha.</li></ol>`
+    : `<ol class="pasos"><li>Toca los <b>tres puntos ⋮</b>, arriba a la derecha.</li><li>Toca <b>«Añadir a pantalla de inicio»</b> o <b>«Instalar aplicación»</b>.</li><li>Toca <b>«Añadir»</b> o <b>«Instalar»</b>.</li></ol>`;
+  return `<div class="card" style="border:3px solid var(--sun);background:#fffaf0">
+    <p style="margin-top:0;font-size:1.15rem"><b>📲 Ponla en tu pantalla de inicio</b></p>
+    <p>Así la abrirás con un solo toque, como WhatsApp, sin buscar el enlace.</p>${pasos}
+    <button class="outline" id="instNo" style="min-height:52px;font-size:.9rem">Ahora no (te lo recordaré)</button></div>`;
 }
 function enlazarInstalar(){
-  const b=document.getElementById('inst'); if(b) b.onclick=async()=>{ promptInstalar.prompt(); try{ await promptInstalar.userChoice; }catch(e){} promptInstalar=null; inicio(); };
-  const n=document.getElementById('instNo'); if(n) n.onclick=()=>{ S.instOculta=true; save(); inicio(); };
+  const b=document.getElementById('inst'); if(b) b.onclick=async()=>{ promptInstalar.prompt(); try{ const r=await promptInstalar.userChoice; if(r && r.outcome==='accepted'){ S.inst=true; save(); } }catch(e){} promptInstalar=null; inicio(); };
+  const n=document.getElementById('instNo'); if(n) n.onclick=()=>{ try{ sessionStorage.setItem('enforma-ahora-no','1'); }catch(e){} inicio(); };
 }
 
 /* =================== Pantallas =================== */
@@ -296,6 +302,7 @@ function inicio(){
   const abierto = [...document.querySelectorAll('details')].map(x=>x.open);
   $app.innerHTML = `
   <p class="hola">${saludo}${nom()} 😊</p>
+  ${tarjetaInstalar()}
   <h1>${primera?'Hoy empiezas':'Hoy toca'}</h1>
   <div class="hoy">
     <div class="dia">${d.t}</div>
@@ -303,7 +310,6 @@ function inicio(){
     <div class="mat">${d.mat.map(m=>`<span class="chip">${m}</span>`).join('')}</div>
     ${primera?'<p style="margin-bottom:0">Es tu <b>primer día</b>: solo una vuelta, despacio, para aprender. Si puedes, que alguien te acompañe.</p>':''}
   </div>
-  ${tarjetaInstalar()}
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><b>Semana ${w} de 8</b><span class="soft" style="font-size:.9rem">${f.txt}</span></div>
     ${puntos()}
@@ -473,6 +479,7 @@ function fin(){
       <h1 class="center">${fin8?'¡Has completado las 8 semanas!':nueva?`¡Empiezas la semana ${semana()}!`:'¡Sesión guardada!'}</h1>
       <p class="center grande">${fin8?'Ya estás preparada para hacer más deporte: caminar más rápido, bici estática, aquagym o gimnasia. Puedes seguir usando la app cuando quieras.':consejo}</p>
       <div class="card">${puntos()}</div>
+      ${instalada()||S.inst?'':'<p class="center soft">Recuerda poner la app en tu pantalla de inicio: te explico cómo en el inicio.</p>'}
       <div class="card center">Mañana, <b>descansa</b>. Si puedes, sal a <b>caminar</b> 15-30 minutos.</div>`;
     ponPie('<button class="primary" id="h">Volver al inicio</button>');
     habla(fin8?'¡Has completado las ocho semanas! Enhorabuena.':nueva?'¡Empiezas una semana nueva! Muy bien.':consejo);
