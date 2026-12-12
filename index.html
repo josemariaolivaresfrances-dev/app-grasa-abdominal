@@ -13,6 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Core Fit">
+<script>try{const t=JSON.parse(localStorage.getItem('cf_tema'));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--tx:#16181d;--mut:#5f6673;--ac:#0b7a5c;--ac2:#e0f2ec;--bd:#dfe3e8;--warn:#b54708;--warn2:#fef0e6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111317;--card:#1b1e24;--tx:#eceef2;--mut:#9aa1ad;--ac:#3fc59a;--ac2:#173a2f;--bd:#2c313a;--warn:#f79009;--warn2:#3a2612}}
@@ -119,12 +120,31 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
 #vzBtn.rest{background:var(--ac2);color:var(--tx)}
 #voz .row button{min-height:54px}
 @media (prefers-reduced-motion:reduce){.exh .chev{transition:none}}
+#btnTema{margin-left:auto;flex:none;background:var(--ac2);color:var(--tx);min-width:44px;padding:8px 12px;font-size:14px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(132px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;font-weight:600;z-index:30;max-width:616px;margin:auto}
+#toast span{flex:1}
+.record{background:var(--warn2);border-radius:10px;padding:10px;font-size:14px;margin:8px 0;font-weight:600}
+svg.spark{width:100%;height:56px;display:block;margin:4px 0}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal span{height:30px;border-radius:6px;background:var(--bg);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut)}
+.cal span.e{background:var(--ac);border-color:var(--ac);color:#fff}
+.cal span.p{box-shadow:inset 0 -4px 0 var(--warn)}
+.cal span.h{outline:2px solid var(--tx);outline-offset:1px}
+.cal span.f{visibility:hidden}
+.calh{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:12px;color:var(--mut);text-align:center}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:8px}
+.leyenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px;background:var(--ac)}
+.leyenda i.p{background:var(--bg);border:1px solid var(--bd);box-shadow:inset 0 -4px 0 var(--warn)}
+ul.hist{list-style:none;padding:0;margin:0}ul.hist li{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--bd);font-size:14px}ul.hist li:first-child{border-top:0}
+ul.hist .fe{color:var(--mut);min-width:64px;font-variant-numeric:tabular-nums}
+details summary{cursor:pointer;color:var(--ac);font-weight:600;padding:6px 0}
 </style>
 </head>
 <body>
 <header>
   <img src="icon.svg" alt="">
   <div><h1>Core Fit</h1><p>Entrena, registra y come con déficit. Gratis y sin cuenta.</p></div>
+  <button id="btnTema" type="button" aria-label="Cambiar tema">Auto</button>
 </header>
 <main>
 
@@ -137,6 +157,7 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
 <!-- ================= RUTINA ================= -->
 <section id="hoy" class="on">
   <div class="banner hid" id="avisoHoy"></div>
+  <div class="banner hid" id="avisoCopia"></div>
   <div class="card">
     <h2>Rutina de hoy</h2>
     <div class="row">
@@ -276,14 +297,32 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
     <p class="mut">Mide la cintura a la altura del ombligo, en ayunas, una vez por semana.</p>
   </div>
   <div class="card">
-    <h2>Evolución de la cintura</h2>
-    <canvas id="graf" width="600" height="180"></canvas>
+    <h2>Constancia (últimas 8 semanas)</h2>
+    <div class="calh"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+    <div class="cal" id="cal"></div>
+    <div class="leyenda"><span><i></i>Entrenaste</span><span><i class="p"></i>Objetivo de pasos</span></div>
+    <p class="mut" id="calTxt"></p>
+  </div>
+  <div class="card">
+    <h2>Últimos entrenos</h2>
+    <ul class="hist" id="hist"></ul>
+  </div>
+  <div class="card">
+    <h2>Tus récords</h2>
+    <p class="mut" style="margin-top:0">Tu mejor serie en cada ejercicio que has apuntado. Cuando la superes, la app te avisa.</p>
+    <ul class="hist" id="records"></ul>
+  </div>
+  <div class="card">
+    <h2>Evolución</h2>
+    <div class="chips" id="grafSel"><button data-g="c" class="on">Cintura</button><button data-g="p">Peso</button></div>
+    <canvas style="margin-top:8px"  id="graf" width="600" height="180"></canvas>
     <p class="mut" id="resumen"></p>
     <table><thead><tr><th>Fecha</th><th>Peso</th><th>Cintura</th><th></th></tr></thead><tbody id="tabla"></tbody></table>
   </div>
   <div class="card">
     <h2>Copia de seguridad</h2>
     <p class="mut">Tus datos solo están en este móvil. Guarda una copia de vez en cuando por si cambias de teléfono o borras el navegador.</p>
+    <p class="mut" id="copiaTxt"></p>
     <div class="row"><button class="sec" id="btnExport">Descargar copia</button><button class="sec" id="btnImport">Restaurar copia</button></div>
     <input type="file" id="fileImport" accept="application/json,.json" class="hid">
   </div>
@@ -358,6 +397,7 @@ ul.ex>li.grupo{font-weight:700;font-size:13px;text-transform:uppercase;letter-sp
   <button id="vzBtn">Empezar</button>
   <div class="row"><button class="sec" id="vzAtras">Atrás</button><button class="sec" id="vzPausa">Pausa</button><button class="sec" id="vzRepite">Repetir</button></div>
 </div>
+<div id="toast" class="hid" role="status"><span id="toastTxt"></span><button class="sec" id="toastBtn">Deshacer</button></div>
 <div id="descanso" class="hid"><span id="descTxt">Descanso</span><button class="sec" id="descParar">Parar</button></div>
 <nav>
   <button data-s="hoy" class="on"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Rutina</button>
@@ -594,7 +634,7 @@ function crearFigura(clave){
   const cuello = mk('line', { stroke: 'var(--ac)', 'stroke-width': 4.5, 'stroke-linecap': 'round' });
   const cabeza = mk('circle', { r: 6, fill: 'var(--ac)' });
   // banda = goma elástica: de un punto fijo (x, y) o de otra articulación ('j10') a la articulación j
-  const bandas = p.tools.filter(t => t[0] === 'banda').map(([, j, x, y]) => [j, x, y, mk('line', { x1: x, y1: y, stroke: 'var(--warn)', 'stroke-width': 2.5, 'stroke-linecap': 'round' })]);
+  const bandas = p.tools.filter(t => t[0] === 'banda').map(([, j, x, y]) => [j, x, y, mk('line', Object.assign(typeof x === 'string' ? {} : { x1: x, y1: y }, { stroke: 'var(--warn)', 'stroke-width': 2.5, 'stroke-linecap': 'round' }))]);
   const tools = p.tools.filter(t => t[0] !== 'cable' && t[0] !== 'banda').map(([t, j]) => {
     if (t === 'bar') return [j, 'c', mk('circle', { r: 7, fill: 'none', stroke: 'var(--tx)', 'stroke-width': 2.5 })];
     if (t === 'wheel') return [j, 'c', mk('circle', { r: 5, fill: 'none', stroke: 'var(--tx)', 'stroke-width': 3 })];
@@ -965,6 +1005,39 @@ st.variante = st.variante || {};
 if (st.dia >= RUTINAS.length) st.dia = 0;
 st.diasSemana = st.diasSemana || 3;
 const guardarSt = () => store.set('cf_estado', st);
+st.historial = st.historial || [];
+// Hora de inicio del entreno (para guardar cuánto duró). Si es de hace más de 6 h, empieza de nuevo.
+const SEIS_H = 6 * 36e5;
+function empezarSesion(){ if (!st.inicio || Date.now() - st.inicio > SEIS_H) st.inicio = Date.now(); }
+// ----- Récords -----
+// Mejor serie: más kilos; a igualdad de kilos, más repeticiones (o segundos).
+const mejorSet = sets => sets.reduce((m, x) => !m || (x.kg || 0) > (m.kg || 0) || ((x.kg || 0) === (m.kg || 0) && x.r > m.r) ? x : m, null);
+const supera = (a, b) => !!a && (!b || (a.kg || 0) > (b.kg || 0) || ((a.kg || 0) === (b.kg || 0) && a.r > b.r));
+function recordAntes(id){ return mejorSet((st.logs[id] || []).filter(x => x.f !== HOY()).flatMap(x => x.sets)); }
+function textoSet(x, u){ return (x.kg ? x.kg + ' kg × ' : '') + x.r + (u === 's' ? ' s' : u === 'm' ? ' m' : ' reps'); }
+st.unidades = st.unidades || {};
+// Mini gráfica de la mejor serie de cada día
+function spark(id){
+  const h = (st.logs[id] || []).slice(-10); if (h.length < 2) return null;
+  const conKg = h.some(x => x.sets.some(y => y.kg));
+  const vals = h.map(x => { const m = mejorSet(x.sets); return conKg ? (m.kg || 0) : m.r; });
+  const mn = Math.min(...vals), mx = Math.max(...vals), W = 300, H = 56, rg = mx - mn || 1;
+  const pt = (v, i) => [8 + i * (W - 16) / (vals.length - 1), 10 + (mx - v) * (H - 20) / rg];
+  const d = vals.map((v, i) => (i ? 'L' : 'M') + pt(v, i).map(n => n.toFixed(1)).join(' ')).join('');
+  const ult = pt(vals[vals.length - 1], vals.length - 1);
+  const div = document.createElement('div');
+  div.innerHTML = '<div class="mut" style="font-size:13px">Tu mejor serie en las últimas ' + vals.length + ' sesiones (' + (conKg ? 'kg' : st.unidades[id] === 's' ? 'segundos' : 'repeticiones') + '): de ' + vals[0] + ' a ' + vals[vals.length - 1] + '</div>' +
+    '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '" fill="none" stroke="var(--ac)" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><circle cx="' + ult[0] + '" cy="' + ult[1] + '" r="4" fill="var(--ac)"/></svg>';
+  return div;
+}
+// ----- Aviso con «Deshacer» -----
+let toastTim = null;
+function toast(txt, deshacer){
+  $('toastTxt').textContent = txt; $('toast').classList.remove('hid');
+  $('toastBtn').classList.toggle('hid', !deshacer);
+  $('toastBtn').onclick = () => { clearTimeout(toastTim); $('toast').classList.add('hid'); deshacer && deshacer(); };
+  clearTimeout(toastTim); toastTim = setTimeout(() => $('toast').classList.add('hid'), deshacer ? 9000 : 5000);
+}
 $('dSem').value = st.diasSemana;
 $('dSem').onchange = () => {
   const v = $('dSem').value; st.diasSemana = isNaN(+v) ? v : +v;
@@ -1055,6 +1128,7 @@ function pintarRutina(){
     if (cb.checked) head.classList.add('done');
     const chev = document.createElement('span'); chev.className = 'chev'; chev.textContent = '›';
     const marcar = v => {
+      if (v) empezarSesion();
       const h = new Set(st.hechos[key] || []); v ? h.add(i) : h.delete(i);
       st.hechos[key] = [...h]; guardarSt(); head.classList.toggle('done', v); cb.checked = v;
     };
@@ -1081,6 +1155,9 @@ function pintarRutina(){
     } else if (obj){
       const s = sugerencia(id, obj, siguiente);
       const sg = document.createElement('div'); sg.className = 'sug'; sg.innerHTML = s.txt; det.append(sg);
+      const rec0 = recordAntes(id);
+      if (rec0) { const rd = document.createElement('div'); rd.className = 'mut'; rd.style.fontSize = '14px'; rd.textContent = '🏆 Tu récord: ' + textoSet(rec0, obj.unidad) + '.'; det.append(rd); }
+      const sp = spark(id); if (sp) det.append(sp);
       const grid = document.createElement('div'); grid.className = 'sets';
       const uLab = obj.unidad === 's' ? 'Segundos' : obj.unidad === 'm' ? 'Metros' : 'Reps';
       const conKg = e.tipo === 'kg' || kgCh;
@@ -1104,9 +1181,12 @@ function pintarRutina(){
       b.onclick = () => {
         const sets = filas.map(([k, r]) => ({ kg: conKg ? (parseFloat(k.value) || 0) : 0, r: parseInt(r.value, 10) || 0 })).filter(x => x.r > 0);
         if (!sets.length) return;
+        const antes = recordAntes(id), nuevo = mejorSet(sets);
         const hist = st.logs[id] = (st.logs[id] || []).filter(x => x.f !== HOY());
         hist.push({ f: HOY(), sets }); if (hist.length > 60) hist.shift();
+        st.unidades[id] = obj.unidad;
         marcar(true); vibrar(40); guardarSt();
+        if (antes && supera(nuevo, antes)){ vibrar([80, 60, 80, 60, 200]); toast('🏆 ¡Nuevo récord en ' + e.n.toLowerCase() + ': ' + textoSet(nuevo, obj.unidad) + '!'); }
         abierto = null; pintarRutina();
       };
       fila.append(b); det.append(fila);
@@ -1124,8 +1204,16 @@ $('nivel').onchange = () => {
   st.variante = {}; guardarSt(); pintarRutina();
 };
 $('dia').onchange = () => { if (esPlan(st.dia)) st.planDia = st.dia; st.dia = +$('dia').value; abierto = null; guardarSt(); pintarRutina(); };
-$('btnFin').onclick = () => {
+$('btnFin').onclick = ev => {
+  const hechosHoy = (st.hechos['d' + st.dia] || []).length;
+  // Toque en el botón sin nada marcado: pregunta (desde el modo voz no se pregunta)
+  if (ev && !hechosHoy && !confirm('No has marcado ningún ejercicio de esta rutina. ¿Guardar la sesión igualmente?')) return;
+  const copia = JSON.stringify(st);
+  const ahora = Date.now(), min = st.inicio && ahora - st.inicio < SEIS_H ? Math.max(1, Math.round((ahora - st.inicio) / 6e4)) : null;
   st.sesiones.push(new Date().toISOString());
+  st.historial.push({ f: new Date().toISOString(), r: st.dia, n: RUTINAS[st.dia].nombre, min, ej: hechosHoy, de: RUTINAS[st.dia].ej.length });
+  if (st.historial.length > 300) st.historial.shift();
+  delete st.inicio;
   st.hechos['d' + st.dia] = [];
   const lista = planLista();
   if (!esPlan(st.dia)) st.dia = lista.includes(st.planDia) ? st.planDia : lista[0];
@@ -1133,6 +1221,10 @@ $('btnFin').onclick = () => {
   st.planDia = st.dia; $('dia').value = st.dia; abierto = null;
   guardarSt(); vibrar([60, 60, 60]); pintarRutina();
   $('racha').textContent = '¡Buen trabajo! ' + $('racha').textContent;
+  toast('Sesión guardada' + (min ? ' · ' + min + ' min' : '') + '.', () => {
+    const o = JSON.parse(copia); Object.keys(st).forEach(k => delete st[k]); Object.assign(st, o);
+    $('dia').value = st.dia; abierto = null; guardarSt(); pintarRutina();
+  });
 };
 
 // ================= Tablas =================
@@ -1520,8 +1612,11 @@ function guardarEjVoz(i){
   const h = new Set(st.hechos[key] || []);
   if (ps.length && p0.unidad !== 'fallo' && !p0.hiit){
     const sets = V.P.map((p, q) => p.i === i && V.hechos[q] ? V.hechos[q] : null).filter(Boolean);
+    const antes = recordAntes(p0.id);
     const hist = st.logs[p0.id] = (st.logs[p0.id] || []).filter(x => x.f !== HOY());
     hist.push({ f: HOY(), sets }); if (hist.length > 60) hist.shift();
+    st.unidades[p0.id] = p0.unidad;
+    if (antes && supera(mejorSet(sets), antes)) V.records.add(p0.e.n); else V.records.delete(p0.e.n);
   }
   if (ps.length && ps.length === V.P.filter(p => p.i === i).length) h.add(i); else h.delete(i);
   st.hechos[key] = [...h]; guardarSt();
@@ -1543,12 +1638,13 @@ function serieHecha(auto){
 }
 function terminarVoz(){
   V.fase = 'fin'; V.pausa = false; soltarWake(); pitido(990, 0.6); vibrar([200, 100, 200, 100, 400]);
-  hablar('Rutina terminada. ¡Buen trabajo!');
+  const recs = [...V.records];
+  hablar('Rutina terminada. ¡Buen trabajo!' + (recs.length ? ' Has batido ' + (recs.length === 1 ? 'un récord: ' : recs.length + ' récords: ') + recs.map(nombreVoz).join(', ') + '.' : ''));
   $('btnFin').onclick();
   pintaVoz();
 }
 function abrirVoz(){
-  V.P = pasosVoz(); V.hechos = {}; V.pausa = false; V.fase = 'listo'; V.valor = 0;
+  V.P = pasosVoz(); V.hechos = {}; V.records = new Set(); V.pausa = false; V.fase = 'listo'; V.valor = 0;
   const hechos = st.hechos['d' + st.dia] || [];
   const k0 = V.P.findIndex(p => !hechos.includes(p.i));
   V.k = k0 >= 0 ? k0 : 0;
@@ -1569,7 +1665,7 @@ function accionVoz(){
   vzToque = Date.now();
   if (V.fase === 'fin') return cerrarVoz();
   if (V.pausa) return pausaVoz();
-  if (V.fase === 'listo'){ pitido(880, 0.05); pedirWake(); return entrarSerie(V.k); }
+  if (V.fase === 'listo'){ pitido(880, 0.05); pedirWake(); empezarSesion(); guardarSt(); return entrarSerie(V.k); }
   if (V.fase === 'prep') return arrancarSerie();
   if (V.fase === 'trabajo') return serieHecha(false);
   if (V.fase === 'descanso') return entrarSerie(V.k + 1);
@@ -1687,31 +1783,112 @@ function pintarProgreso(){
     b.onclick = () => { medidas = medidas.filter(x => x.f !== m.f); store.set('cf_medidas', medidas); pintarProgreso(); };
     td.append(b); tr.append(td); tb.append(tr);
   });
-  const cs = medidas.filter(m => m.c != null);
+  pintarConstancia(); pintarHistorial(); pintarRecords(); pintarCopia();
+  const campo = grafCampo, uni = campo === 'c' ? 'cm' : 'kg', nom = campo === 'c' ? 'cintura' : 'peso';
+  const cs = medidas.filter(m => m[campo] != null);
   const cv = $('graf'), dpr = window.devicePixelRatio || 1;
   const W = cv.clientWidth || 600, H = 180;
   cv.width = W * dpr; cv.height = H * dpr;
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
   const css = getComputedStyle(document.documentElement);
   ctx.fillStyle = css.getPropertyValue('--mut'); ctx.font = '13px system-ui';
-  if (cs.length < 2){ ctx.fillText('Añade dos medidas de cintura para ver la gráfica.', 6, H / 2); $('resumen').textContent = ''; return; }
-  const vals = cs.map(m => m.c), mn = Math.min(...vals) - 1, mx = Math.max(...vals) + 1;
+  if (cs.length < 2){ ctx.fillText('Añade dos medidas de ' + nom + ' para ver la gráfica.', 6, H / 2); $('resumen').textContent = ''; return; }
+  const vals = cs.map(m => m[campo]), mn = Math.min(...vals) - 1, mx = Math.max(...vals) + 1;
   const x = i => 36 + i * (W - 50) / (cs.length - 1), y = v => 12 + (mx - v) * (H - 30) / (mx - mn);
   ctx.fillText(mx.toFixed(0), 4, 20); ctx.fillText(mn.toFixed(0), 4, H - 14);
   ctx.strokeStyle = css.getPropertyValue('--ac'); ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.beginPath();
-  cs.forEach((m, i) => i ? ctx.lineTo(x(i), y(m.c)) : ctx.moveTo(x(i), y(m.c))); ctx.stroke();
+  cs.forEach((m, i) => i ? ctx.lineTo(x(i), y(m[campo])) : ctx.moveTo(x(i), y(m[campo]))); ctx.stroke();
   ctx.fillStyle = css.getPropertyValue('--ac');
-  cs.forEach((m, i) => { ctx.beginPath(); ctx.arc(x(i), y(m.c), 4, 0, 7); ctx.fill(); });
-  const d = cs[cs.length - 1].c - cs[0].c;
-  $('resumen').textContent = 'Cambio de cintura desde ' + cs[0].f + ': ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' cm.';
+  cs.forEach((m, i) => { ctx.beginPath(); ctx.arc(x(i), y(m[campo]), 4, 0, 7); ctx.fill(); });
+  const d = cs[cs.length - 1][campo] - cs[0][campo];
+  $('resumen').textContent = 'Cambio de ' + nom + ' desde ' + cs[0].f + ': ' + (d > 0 ? '+' : '') + d.toFixed(1) + ' ' + uni + '.';
+}
+let grafCampo = 'c';
+document.querySelectorAll('#grafSel button').forEach(b => b.onclick = () => {
+  grafCampo = b.dataset.g; document.querySelectorAll('#grafSel button').forEach(x => x.classList.toggle('on', x === b)); pintarProgreso();
+});
+const fechaCorta = iso => { const d = new Date(iso); return d.getDate() + ' ' + ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][d.getMonth()]; };
+// Calendario de las últimas 8 semanas (lunes a domingo)
+function pintarConstancia(){
+  const dias = new Set(st.sesiones.map(x => fechaLocal(new Date(x))));
+  const cal = $('cal'); cal.innerHTML = '';
+  const hoy = new Date(); hoy.setHours(12, 0, 0, 0);
+  const ini = new Date(hoy); ini.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7) - 7 * 7);
+  for (let i = 0; i < 56; i++){
+    const d = new Date(ini); d.setDate(ini.getDate() + i);
+    const f = fechaLocal(d), c = document.createElement('span');
+    if (d > hoy) c.className = 'f';
+    else {
+      if (dias.has(f)) c.classList.add('e');
+      if ((pasos.dias[f] || 0) >= pasos.meta) c.classList.add('p');
+      if (f === HOY()) c.classList.add('h');
+      c.textContent = d.getDate();
+      c.title = f + (dias.has(f) ? ' · entreno' : '') + (pasos.dias[f] ? ' · ' + pasos.dias[f] + ' pasos' : '');
+    }
+    cal.append(c);
+  }
+  // Semanas seguidas con al menos 2 entrenos (la semana en curso cuenta si ya los tiene)
+  const lunes = new Date(hoy); lunes.setDate(hoy.getDate() - ((hoy.getDay() + 6) % 7));
+  const enSemana = l => { let n = 0; for (let k = 0; k < 7; k++){ const d = new Date(l); d.setDate(l.getDate() + k); if (dias.has(fechaLocal(d))) n++; } return n; };
+  let sem = 0, l = new Date(lunes);
+  if (enSemana(l) < 2) l.setDate(l.getDate() - 7);
+  while (enSemana(l) >= 2 && sem < 520){ sem++; l.setDate(l.getDate() - 7); }
+  let pd = 0; const d = new Date(hoy);
+  if ((pasos.dias[fechaLocal(d)] || 0) < pasos.meta) d.setDate(d.getDate() - 1);
+  while ((pasos.dias[fechaLocal(d)] || 0) >= pasos.meta && pd < 3650){ pd++; d.setDate(d.getDate() - 1); }
+  const ult4 = st.sesiones.filter(x => Date.now() - new Date(x) < 28 * 864e5).length;
+  $('calTxt').textContent = ult4 + ' entrenos en las últimas 4 semanas · ' + sem + (sem === 1 ? ' semana seguida' : ' semanas seguidas') + ' con 2 o más entrenos · ' + pd + (pd === 1 ? ' día seguido' : ' días seguidos') + ' cumpliendo pasos.';
+}
+function pintarHistorial(){
+  const ul = $('hist'); ul.innerHTML = '';
+  const h = st.historial.slice(-12).reverse();
+  if (!h.length){ ul.innerHTML = '<li class="mut">Cuando marques una sesión como completada, aparecerá aquí con la rutina y lo que duró.</li>'; return; }
+  h.forEach(x => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span class="fe">' + fechaCorta(x.f) + '</span><span style="flex:1">' + esc(x.n) + '<span class="mut" style="display:block;font-size:13px">' + x.ej + ' de ' + x.de + ' ejercicios' + (x.min ? ' · ' + x.min + ' min' : '') + '</span></span>';
+    ul.append(li);
+  });
+}
+function pintarRecords(){
+  const ul = $('records'); ul.innerHTML = '';
+  const filas = Object.keys(st.logs).filter(id => EJ[id] && (st.logs[id] || []).length).map(id => {
+    let mejor = null, f = '';
+    st.logs[id].forEach(x => { const m = mejorSet(x.sets); if (supera(m, mejor)){ mejor = m; f = x.f; } });
+    return { id, mejor, f };
+  }).filter(x => x.mejor).sort((a, b) => b.f.localeCompare(a.f));
+  if (!filas.length){ ul.innerHTML = '<li class="mut">Guarda tus series en la rutina y aquí verás tu mejor marca en cada ejercicio.</li>'; return; }
+  filas.forEach(x => {
+    const li = document.createElement('li');
+    li.innerHTML = '<span style="flex:1">' + esc(EJ[x.id].n) + '</span><b class="num">' + esc(textoSet(x.mejor, st.unidades[x.id])) + '</b><span class="fe" style="text-align:right">' + fechaCorta(x.f + 'T12:00') + '</span>';
+    ul.append(li);
+  });
 }
 // Copia de seguridad
-const CLAVES = ['cf_estado', 'cf_medidas', 'cf_pasos', 'cf_rec', 'cf_perfil'];
+const CLAVES = ['cf_estado', 'cf_medidas', 'cf_pasos', 'cf_rec', 'cf_perfil', 'cf_tema'];
 $('btnExport').onclick = () => {
   const o = { app: 'corefit', v: 1, fecha: new Date().toISOString() };
   CLAVES.forEach(k => o[k] = store.get(k, null));
   descargar('core-fit-copia-' + HOY() + '.json', JSON.stringify(o), 'application/json');
+  store.set('cf_copia', HOY()); pintarCopia(); pintarAvisoCopia();
 };
+const diasDesde = f => Math.floor((new Date(HOY()) - new Date(f)) / 864e5);
+function pintarCopia(){
+  const c = store.get('cf_copia', null);
+  $('copiaTxt').textContent = c ? 'Última copia: ' + (diasDesde(c) === 0 ? 'hoy' : 'hace ' + diasDesde(c) + (diasDesde(c) === 1 ? ' día' : ' días')) + '.' : 'Aún no has guardado ninguna copia.';
+}
+// Recuerda guardar copia si hay datos y hace más de 30 días (o nunca). «Luego» lo aplaza 7 días.
+function pintarAvisoCopia(){
+  const c = store.get('cf_copia', null), pos = store.get('cf_copia_luego', null), a = $('avisoCopia');
+  const hayDatos = st.sesiones.length >= 3 || medidas.length >= 2;
+  const toca = hayDatos && (!c || diasDesde(c) > 30) && (!pos || diasDesde(pos) >= 7);
+  a.classList.toggle('hid', !toca);
+  if (!toca) return;
+  a.innerHTML = '<b>' + (c ? 'Hace ' + diasDesde(c) + ' días que no guardas una copia.' : 'Aún no tienes copia de tus datos.') + '</b> Si cambias de móvil o se borra el navegador, perderías tu historial.' +
+    '<div class="row" style="margin-top:8px"><button id="copiaYa">Guardar copia</button><button class="sec" id="copiaLuego">Luego</button></div>';
+  $('copiaYa').onclick = () => $('btnExport').click();
+  $('copiaLuego').onclick = () => { store.set('cf_copia_luego', HOY()); a.classList.add('hid'); };
+}
+pintarAvisoCopia();
 $('btnImport').onclick = () => $('fileImport').click();
 $('fileImport').onchange = async () => {
   const f = $('fileImport').files[0]; if (!f) return;
@@ -1802,6 +1979,18 @@ document.querySelectorAll('#dietaVer button').forEach(b => b.onclick = () => {
   dietaVer = b.dataset.v; document.querySelectorAll('#dietaVer button').forEach(x => x.classList.toggle('on', x === b)); pintarDieta();
 });
 pintarDieta();
+
+// ================= Tema claro / oscuro =================
+const TEMAS = [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']];
+function ponTema(t){
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  $('btnTema').textContent = (t === 'dark' ? '🌙 ' : t === 'light' ? '☀️ ' : '🌓 ') + TEMAS.find(x => x[0] === t)[1];
+  $('btnTema').setAttribute('aria-label', 'Tema: ' + TEMAS.find(x => x[0] === t)[1] + '. Toca para cambiar');
+  if (document.querySelector('#prog.on')) pintarProgreso();
+}
+let tema = store.get('cf_tema', 'auto'); if (!TEMAS.some(x => x[0] === tema)) tema = 'auto';
+ponTema(tema);
+$('btnTema').onclick = () => { tema = TEMAS[(TEMAS.findIndex(x => x[0] === tema) + 1) % 3][0]; store.set('cf_tema', tema); ponTema(tema); };
 
 // ================= Instalación (PWA) =================
 const enApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
