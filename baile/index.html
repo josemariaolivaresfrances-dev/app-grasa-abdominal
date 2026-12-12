@@ -149,6 +149,11 @@ footer{background:var(--wine);color:#fff;padding:22px 0;font-size:14px;padding-b
 <button id="exp" class="ghost sm">Copiar copia de seguridad</button>
 <button id="imp" class="ghost sm">Restaurar copia</button>
 </div>
+<div id="bk" hidden style="max-width:760px;margin-top:12px">
+<label for="bkt" id="bkl" style="font-weight:600;display:block;margin-bottom:6px"></label>
+<textarea id="bkt" rows="3" style="width:100%;font:14px/1.4 ui-monospace,monospace;border-radius:12px;border:2px solid var(--line);padding:10px;background:var(--card);color:var(--ink)"></textarea>
+<div class="ctrl" style="margin-top:8px"><button id="bkok" class="sm">Restaurar ahora</button><button id="bkx" class="ghost sm">Cerrar</button></div>
+</div>
 </div>
 </section>
 
@@ -308,11 +313,15 @@ $('temario').addEventListener('keydown',e=>{const id=e.target.dataset.o;if(id&&(
 document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button],a,textarea'))return;
  if(e.key===' '){e.preventDefault();timer?stop():start()}else if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();setBpm(S.bpm[dance]+2)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();setBpm(S.bpm[dance]-2)}});
 
-// Copia de seguridad
+// Copia de seguridad (sin ventanas emergentes: funcionan en cualquier navegador)
+const bk=(lbl,val,ok)=>{$('bk').hidden=false;$('bkl').textContent=lbl;$('bkt').value=val;$('bkok').hidden=!ok;$('bkt').focus();if(val)$('bkt').select()};
+$('bkx').onclick=()=>{$('bk').hidden=true};
 $('exp').onclick=async()=>{const c='BAILE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
-try{await navigator.clipboard.writeText(c);toast('Copiada. Pégala en el otro móvil con «Restaurar copia»')}catch(e){prompt('Copia este texto:',c)}};
-$('imp').onclick=()=>{const c=(prompt('Pega aquí la copia de seguridad:')||'').trim();if(!c)return;
-try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/^BAILE1:/,'')))));if(!s||typeof s.done!=='object')throw 0;stop();S={...S,...s};save();render();toast('Progreso restaurado')}catch(e){toast('Ese texto no es una copia válida')}};
+let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
+bk(ok?'Copiada. En el otro móvil pulsa «Restaurar copia» y pégala:':'Copia este texto y pégalo en el otro móvil:',c,false);if(ok)toast('Copia de seguridad copiada')};
+$('imp').onclick=()=>bk('Pega aquí la copia de seguridad:','',true);
+$('bkok').onclick=()=>{const c=$('bkt').value.trim();if(!c)return;
+try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/^BAILE1:/,'')))));if(!s||typeof s.done!=='object')throw 0;stop();S={...S,...s,log:{...S.log,...(s.log||{})}};save();render();$('bk').hidden=true;toast('Progreso restaurado')}catch(e){toast('Ese texto no es una copia válida')}};
 
 window.addEventListener('pagehide',save);
 theme();render();
