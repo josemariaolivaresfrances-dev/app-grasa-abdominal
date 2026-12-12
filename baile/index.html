@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bachata y salsa en línea</title>
+<meta name="theme-color" content="#e5383b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f5,#1c0910);--ink:light-dark(#250a12,#fbe9ec);--soft:light-dark(#6d4a52,#c9a5ad);--hero:#e5383b;--wine:light-dark(#5c0f22,#3a0c18);--acc:#ffd23f;--card:light-dark(#ffffff,#2a1018);--line:light-dark(#f0d6d9,#4a1d28);--ok:light-dark(#0b7a5c,#5ad1a4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Syne,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,6vw,52px)}h2{font-size:clamp(24px,4vw,36px);margin-bottom:16px}h3{font-size:20px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--hero);color:#fff;padding:22px 0 28px;padding-top:max(22px,env(safe-area-inset-top))}
+header p{margin:6px 0 0;opacity:.9;max-width:60ch}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--wine);color:#fff;border-radius:18px;padding:18px}
+.lesson{background:var(--card);color:var(--ink);border-radius:18px;padding:20px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--acc);color:#250a12}
+.beats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.beat{aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);transition:transform .08s,background .08s;text-align:center;padding:4px}
+.beat b{font:800 clamp(24px,5vw,40px)/1 Syne,sans-serif}
+.beat span{font-size:13px;line-height:1.2;opacity:.9}
+.beat.rest b{color:var(--acc)}
+.beat.on{background:var(--acc);color:#250a12;border-color:var(--acc);transform:scale(1.06)}
+.beat.on b{color:#250a12}
+.beat.pre{border-color:var(--acc)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctrl+.ctrl{margin-top:10px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:0;cursor:pointer;background:var(--acc);color:#250a12}
+button.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+button.sm{min-height:40px;padding:0 12px;font-size:15px}
+button:focus-visible,input:focus-visible,a:focus-visible,.t:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--acc);height:44px}
+.seg{display:inline-flex;border-radius:12px;overflow:hidden;border:2px solid currentColor}
+.seg button{border-radius:0;background:transparent;color:inherit;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#250a12}
+.chk{display:inline-flex;align-items:center;gap:8px;font-weight:600;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.timer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.08);font-weight:600}
+.timer .big{font:800 24px/1 Syne,sans-serif}
+.tbar{height:8px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}
+.tbar i{display:block;height:100%;background:var(--acc)}
+ol.steps{padding-left:22px;margin:10px 0}ol.steps li{margin:6px 0}
+.goal{border-left:4px solid var(--hero);padding:8px 12px;background:light-dark(#fff0ee,#3a1219);border-radius:0 10px 10px 0;margin:12px 0}
+.err{color:var(--soft);font-size:15px}
+a{color:var(--hero);font-weight:600}
+.panel a{color:var(--acc)}
+section{padding:36px 0}
+.lvl{margin:22px 0 8px;color:var(--soft);font-weight:600}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.item input{width:22px;height:22px;margin-top:2px;accent-color:var(--hero);flex:none}
+.item .t{font-weight:600;cursor:pointer}
+.item .t:hover{text-decoration:underline}
+.item.done .t{color:var(--soft);text-decoration:line-through}
+.item small{display:block;color:var(--soft);font-size:13px}
+.bars{display:grid;gap:14px;max-width:760px}
+.bar{height:22px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--hero);border-radius:99px}
+.row{display:flex;justify-content:space-between;gap:10px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:760px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font:800 28px/1.1 Syne,sans-serif}
+.stat span{color:var(--soft);font-size:14px}
+.week{display:flex;gap:6px;margin-top:8px}
+.week i{flex:1;height:10px;border-radius:99px;background:var(--line)}
+.week i.y{background:var(--ok)}
+.rules{columns:2 300px;padding-left:20px}.rules li{margin:6px 0;break-inside:avoid}
+footer{background:var(--wine);color:#fff;padding:22px 0;font-size:14px;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){.beat{transition:none}.beat.on{transform:none}}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top">
+<div>
+<h1>Bachata y salsa en línea</h1>
+<p>Tu temario de cero a social. Elige la lección, dale al contador y baila contando.</p>
+</div>
+<button id="theme" class="ghost sm" style="color:#fff;flex:none" aria-label="Cambiar tema">◐ Auto</button>
+</div>
+<div class="hero">
+<div class="panel">
+<div class="ctrl" style="justify-content:space-between">
+<div class="seg" role="group" aria-label="Baile">
+<button id="dB" aria-pressed="true">Bachata</button><button id="dS" aria-pressed="false">Salsa On1</button>
+</div>
+<div class="seg" role="group" aria-label="Papel">
+<button id="rG" aria-pressed="true">Guía</button><button id="rF" aria-pressed="false">Sigue</button>
+</div>
+</div>
+<div class="beats" id="beats" aria-hidden="true"></div>
+<div class="ctrl">
+<button id="play">▶ Empezar</button>
+<button id="tap" class="ghost sm" style="color:#fff">Toca al ritmo</button>
+<label for="bpm" style="font-weight:600">Velocidad <span id="bpmv"></span></label>
+<input type="range" id="bpm" min="70" max="220" step="2">
+</div>
+<div class="ctrl">
+<label class="chk"><input type="checkbox" id="voz"> Voz que cuenta</label>
+<label class="chk"><input type="checkbox" id="pre" checked> Cuenta previa 5-6-7-8</label>
+<label class="chk"><input type="checkbox" id="ramp"> Subir sola hasta <span id="rampv"></span></label>
+</div>
+<div class="timer">
+<div style="flex:1">Hoy llevas <span class="big" id="today">0:00</span> <span id="todayok" style="opacity:.85">de 10 min</span>
+<div class="tbar"><i id="tbar" style="width:0%"></i></div></div>
+</div>
+<p style="margin:10px 0 0;font-size:14px;opacity:.85" id="hint"></p>
+<p style="margin:6px 0 0;font-size:14px;opacity:.85"><a id="songs" target="_blank" rel="noopener">Buscar canciones a esta velocidad</a></p>
+<div id="live" class="sr" aria-live="polite"></div>
+</div>
+<div class="lesson" id="lesson"></div>
+</div>
+</div>
+</header>
+
+<section>
+<div class="wrap">
+<h2>Temario</h2>
+<div class="seg" role="group" aria-label="Temario" style="color:var(--ink)">
+<button id="tB" aria-pressed="true">Bachata</button><button id="tS" aria-pressed="false">Salsa en línea</button>
+</div>
+<div id="temario"></div>
+</div>
+</section>
+
+<section style="background:light-dark(#fde7e4,#250c13)">
+<div class="wrap">
+<h2>Tu progreso</h2>
+<div class="stats" id="stats"></div>
+<div class="bars" id="bars"></div>
+<p class="err" style="margin-top:14px">Se guarda en este móvil. Para pasarlo a otro, copia la copia de seguridad y pégala allí.</p>
+<div class="ctrl">
+<button id="exp" class="ghost sm">Copiar copia de seguridad</button>
+<button id="imp" class="ghost sm">Restaurar copia</button>
+</div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
+<h2>Reglas que valen para todo</h2>
+<ul class="rules">
+<li>Rodillas siempre algo flexionadas. La cadera sale sola al soltar la rodilla.</li>
+<li>Guía con el cuerpo, no tirando del brazo. La mano solo transmite.</li>
+<li>Tensión justa en las manos: ni rígida ni floja.</li>
+<li>Soltar en el 3 y recuperar en el 5 cuando cambias de agarre.</li>
+<li>No mires las manos ni los pies: escucha la música.</li>
+<li>Pasos cortos. El paso grande es el error más repetido.</li>
+<li>No metas figuras nuevas hasta que las anteriores salgan sin pensar.</li>
+<li>Diez figuras limpias valen más que treinta con tirones.</li>
+</ul>
+<p class="err">Atajos con teclado: espacio empieza o para, flechas suben o bajan la velocidad.</p>
+</div>
+</section>
+
+<footer><div class="wrap">Basado en tus compendios: fases de la bachata y pases de salsa y juego de manos. Comprueba cada figura con un vídeo: el enlace de cada lección busca uno en YouTube. Funciona sin internet una vez abierta.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const P={
+B:{name:'Bachata',bpm:120,top:132,
+ G:[['1','Izq. al lado'],['2','Der. junta'],['3','Izq. al lado'],['4','Toque der.'],['5','Der. al lado'],['6','Izq. junta'],['7','Der. al lado'],['8','Toque izq.']],
+ F:[['1','Der. al lado'],['2','Izq. junta'],['3','Der. al lado'],['4','Toque izq.'],['5','Izq. al lado'],['6','Der. junta'],['7','Izq. al lado'],['8','Toque der.']],
+ rest:[3,7],song:'bachata',
+ hint:{G:'Bachata, guía: empiezas con el izquierdo. Pisas 1-2-3 y en el 4 tocas el suelo sin peso, con golpe de cadera. La música va a 120-130.',
+       F:'Bachata, sigue: espejo del que guía, empiezas con el derecho. Pisas 1-2-3 y en el 4 tocas sin peso.'}},
+S:{name:'Salsa On1',bpm:150,top:190,
+ G:[['1','Izq. adelante'],['2','Der. en sitio'],['3','Izq. junta'],['4','Pausa'],['5','Der. atrás'],['6','Izq. en sitio'],['7','Der. junta'],['8','Pausa']],
+ F:[['1','Der. atrás'],['2','Izq. en sitio'],['3','Der. junta'],['4','Pausa'],['5','Izq. adelante'],['6','Der. en sitio'],['7','Izq. junta'],['8','Pausa']],
+ rest:[3,7],song:'salsa',
+ hint:{G:'Salsa On1, guía: rompes adelante en el 1 y atrás en el 5. Pausa en 4 y 8. Empieza lento; la música real va a 180-200.',
+       F:'Salsa On1, sigue: rompes atrás en el 1 con el derecho y adelante en el 5. Pausa en 4 y 8.'}}
+};
+const L=[
+{id:'b1',d:'B',lv:'Nivel 1 · semanas 1 a 6',t:'Básico lateral',steps:['Pies juntos, rodillas sueltas.','1 izquierdo al lado, 2 derecho se junta, 3 izquierdo al lado.','4 toque con el derecho junto al izquierdo, sin apoyar peso, con golpe de cadera.','5-6-7-8 lo mismo hacia la derecha.','Practica 10 min con música y otros 5 solo contando en voz alta.'],goal:'3 canciones seguidas sin perder el toque del 4.',err:'Pasos grandes y olvidar el toque.',q:'bachata paso basico lateral principiantes'},
+{id:'b2',d:'B',lv:'Nivel 1 · semanas 1 a 6',t:'Básico en el sitio y adelante-atrás',steps:['El mismo 1-2-3-toque sin desplazarte.','Luego 1-2-3 adelante con toque, 5-6-7 atrás con toque.','En pareja: si tú vas adelante, ella va atrás.','Alterna lateral, sitio y adelante-atrás cada 8 tiempos.'],goal:'Cambiar entre las tres variantes sin parar.',err:'Perder el toque al cambiar de dirección.',q:'bachata paso adelante atras principiantes'},
+{id:'b3',d:'B',lv:'Nivel 1 · semanas 1 a 6',t:'Paso de la caja (box step)',steps:['Dibuja un cuadrado en el suelo con los pies.','1-2-3 adelante y al lado, toque.','5-6-7 atrás y al lado contrario, toque.','Remarca el golpe de cadera en el último tiempo.'],goal:'Caja limpia durante una canción entera.',err:'Caja torcida por pasos de distinto tamaño.',q:'bachata box step paso de la caja'},
+{id:'b4',d:'B',lv:'Nivel 1 · semanas 1 a 6',t:'Cadera natural',steps:['Repite el básico lateral.','Al levantar el pie, suelta esa rodilla: la cadera sale sola hacia fuera.','Al avanzar con un pie, sube la cadera del lado contrario.','Nada de forzar: busca un balanceo continuo.'],goal:'Ver en el espejo un balanceo suave y constante.',err:'Cadera exagerada o forzada, rodillas rígidas.',q:'bachata movimiento de cadera tutorial'},
+{id:'b5',d:'B',lv:'Nivel 1 · semanas 1 a 6',t:'Marco y giro simple',steps:['Tu mano izquierda sujeta su derecha; tu derecha entre sus omóplatos.','Brazos relajados pero firmes; guías desde el pecho.','Giro de ella: en el 1 levantas tu mano izquierda y ella gira en 1-2-3, toque en el 4.','Practica también tu propio giro sobre la bola del pie.'],goal:'Giro sin tirón y sin perder el 4.',err:'Agarrar demasiado fuerte.',q:'bachata giro simple principiantes pareja'},
+{id:'b6',d:'B',lv:'Nivel 2 · meses 2 a 5',t:'Cambios de lado y cruces',steps:['Cambio de lado: cruzáis posiciones en un 1-2-3 y llegáis al toque.','Cross: un pie cruza por delante o detrás en vez de ir al lado.','Mantén siempre el conteo 1-2-3-toque.'],goal:'Meter un cambio de lado cada 4 básicos.',err:'Señal tardía: ella no sabe a dónde va.',q:'bachata cambio de lado cross'},
+{id:'b7',d:'B',lv:'Nivel 2 · meses 2 a 5',t:'Caja diagonal',steps:['La caja de siempre, pero dibujada en diagonal.','Da más movimiento sin complicar el conteo.'],goal:'Alternar caja recta y diagonal.',err:'Perder el marco al girar el cuerpo.',q:'bachata caja diagonal'},
+{id:'b8',d:'B',lv:'Nivel 2 · meses 2 a 5',t:'Juego de brazos',steps:['Brazos a la altura de los hombros, por delante y por detrás.','Brazos entrelazados y lanzamientos.','La lógica es la misma que en salsa: avisa pronto y claro.'],goal:'Tres figuras de brazos sin que los pies se paren.',err:'Que los brazos manden y los pies se olviden.',q:'bachata figuras de brazos principiantes'},
+{id:'b9',d:'B',lv:'Nivel 2 · meses 2 a 5',t:'Body roll, ondas y bounce',steps:['Bounce: rebote suave doblando rodillas en 1-2-3-toque.','Body roll: onda que baja del pecho a la cadera.','Primero solo frente al espejo, luego en pareja.'],goal:'Un body roll limpio dentro de la música.',err:'Hacerlo rígido o fuera de tiempo.',q:'bachata body roll tutorial'},
+{id:'b10',d:'B',lv:'Nivel 2 · meses 2 a 5',t:'Paso 70',steps:['Figura venida de la salsa: dos giros encadenados con cambio de agarre.','Ocupa 16 tiempos: dos frases de 8.','Practícala muy lenta antes de ponerle música.'],goal:'Completarla sin soltar a destiempo.',err:'Soltar tarde y forzar el nudo.',q:'bachata 70 turn tutorial'},
+{id:'b11',d:'B',lv:'Nivel 3 · desde el mes 5',t:'Baile social y musicalidad',steps:['Baila con parejas distintas.','Escucha guitarra, bajo y güira para elegir cuándo meter figuras.','Alterna figuras con básicos para respirar.'],goal:'Una noche de social sin bloquearte.',err:'Encadenar figuras sin parar.',q:'bachata musicalidad social'},
+{id:'b12',d:'B',lv:'Nivel 3 · desde el mes 5',t:'Elegir estilo',steps:['Dominicana: juego de pies, cadera controlada, pocos giros.','Sensual: ochos, ondas, neck rolls, mucha conexión.','Moderna: cruces, deslizamientos y figuras de salsa.'],goal:'Elegir uno y buscar clase de ese estilo.',err:'Mezclar los tres sin dominar ninguno.',q:'estilos de bachata dominicana sensual moderna'},
+{id:'s1',d:'S',lv:'Fase 1 · base, 4 a 8 semanas',t:'Básico On1 adelante-atrás',steps:['1 izquierdo adelante (rompes), 2 derecho en su sitio, 3 izquierdo junta. Pausa en 4.','5 derecho atrás, 6 izquierdo en su sitio, 7 derecho junta. Pausa en 8.','Ella hace lo mismo al revés: atrás en el 1.','Empieza a 140-150 y sube poco a poco.'],goal:'Una canción entera sin perder el 1.',err:'Romper en el 2 o pisar en las pausas.',q:'salsa en linea on1 paso basico principiantes'},
+{id:'s2',d:'S',lv:'Fase 1 · base, 4 a 8 semanas',t:'Básico lateral',steps:['Mismo conteo 1-2-3, 5-6-7, abriendo a los lados.','Sirve para descansar y para preparar giros.'],goal:'Pasar de adelante-atrás a lateral sin parar.',err:'Abrir demasiado.',q:'salsa on1 side basic'},
+{id:'s3',d:'S',lv:'Fase 1 · base, 4 a 8 semanas',t:'Giro a la derecha',steps:['Mano simple: tu izquierda con su derecha.','En 1-2-3 preparas; en 5 levantas la mano y ella gira a su derecha en 5-6-7.','Mano alta, sobre su cabeza, sin empujar.','Practica también tu giro.'],goal:'Giro limpio que acaba en el 8.',err:'Tirar del brazo en vez de dar la señal.',q:'salsa on1 right turn principiantes'},
+{id:'s4',d:'S',lv:'Fase 1 · base, 4 a 8 semanas',t:'Giro a la izquierda',steps:['Igual que el anterior, pero ella gira a su izquierda.','La señal sale antes: en el 3 ya preparas el brazo.'],goal:'Alternar giro a derecha e izquierda.',err:'Señal tardía.',q:'salsa on1 left turn'},
+{id:'s5',d:'S',lv:'Fase 1 · base, 4 a 8 semanas',t:'Cross body lead (CBL)',steps:['La figura madre de la línea.','1 rompes adelante, 2-3 giras un cuarto y te apartas del carril.','5-6-7 ella cruza por delante de ti al otro lado del carril.','Acabáis mirando en sentido contrario a como empezasteis.'],goal:'Cinco CBL seguidos sin chocar.',err:'No apartarte del carril y bloquearla.',q:'salsa on1 cross body lead principiantes'},
+{id:'s6',d:'S',lv:'Fase 1 · base, 4 a 8 semanas',t:'Agarres: mano simple y doble',steps:['Mano simple: una mano, máxima libertad.','Mano doble: las dos manos en espejo, guía más clara.','Tensión firme pero elástica.'],goal:'Cambiar de simple a doble en un básico.',err:'Rigidez en el agarre doble.',q:'salsa agarres basicos conexion manos'},
+{id:'s7',d:'S',lv:'Fase 2 · enlace, 8 a 12 semanas',t:'CBL con vuelta interior',steps:['CBL normal hasta que ella cruza.','En el 5 levantas la mano y ella gira hacia dentro mientras cruza.','Mano alta sobre su cabeza.'],goal:'Encadenar CBL normal y con vuelta.',err:'Mano baja: le das en la cabeza.',q:'salsa on1 cross body lead inside turn'},
+{id:'s8',d:'S',lv:'Fase 2 · enlace, 8 a 12 semanas',t:'CBL con vuelta exterior',steps:['CBL normal hasta que ella cruza.','En el 5 la vuelta es hacia fuera.','La señal es distinta a la interior: practica las dos seguidas.'],goal:'Que ella note la diferencia sin hablar.',err:'Señales iguales para dos figuras distintas.',q:'salsa on1 cross body lead outside turn'},
+{id:'s9',d:'S',lv:'Fase 2 · enlace, 8 a 12 semanas',t:'Copa',steps:['Desde un CBL, bajas su mano hacia su cadera en el 1-2-3.','En 5-6-7 ella gira y vuelve por el mismo carril.','Salida controlada.'],goal:'Copa limpia dentro de una combinación.',err:'Soltar la mano en el giro.',q:'salsa on1 copa tutorial'},
+{id:'s10',d:'S',lv:'Fase 2 · enlace, 8 a 12 semanas',t:'Sombrero',steps:['Con agarre doble.','Pasas los brazos por encima de la cabeza y quedan como un sombrero.','Salida con un CBL.'],goal:'Entrar y salir del sombrero sin tirón.',err:'Brazos rígidos.',q:'salsa sombrero tutorial on1'},
+{id:'s11',d:'S',lv:'Fase 2 · enlace, 8 a 12 semanas',t:'Cambio de mano, cruzado y reenganche',steps:['Cambio de mano por detrás de tu espalda.','Agarre cruzado: manos opuestas en diagonal.','Suelta en el 3 y recupera en el 5.'],goal:'Tres figuras seguidas con cambio de mano.',err:'Torsión de hombro por soltar tarde.',q:'salsa on1 hand change behind back'},
+{id:'s12',d:'S',lv:'Fase 2 · enlace, 8 a 12 semanas',t:'Primeros shines',steps:['Pasos sueltos, sin pareja, siguiendo el 1-2-3, 5-6-7.','Prueba el cruce adelante (cross over) y el Suzy Q.','Sirven para musicalidad y para respirar en el social.'],goal:'Una ronda de 32 tiempos de shines.',err:'Perder el 1 al volver a la pareja.',q:'salsa shines principiantes on1'},
+{id:'s13',d:'S',lv:'Fase 3 · consolidación, 12 semanas o más',t:'Titanic',steps:['Agarre doble alto.','Ella queda delante con los brazos abiertos.','Salida controlada, sin prisas.'],goal:'Entrar y salir dentro de la música.',err:'Agarre demasiado tenso.',q:'salsa titanic tutorial'},
+{id:'s14',d:'S',lv:'Fase 3 · consolidación, 12 semanas o más',t:'Giro doble (ochenta)',steps:['Dos vueltas seguidas en 5-6-7.','Cambio de mano en el aire.','Prepárala con más tiempo que un giro simple.'],goal:'Doble giro sin que ella pierda el eje.',err:'Empujar en vez de dar impulso con el marco.',q:'salsa on1 double turn tutorial'},
+{id:'s15',d:'S',lv:'Fase 3 · consolidación, 12 semanas o más',t:'Pretzel',steps:['Nudo con los dos brazos y paso por debajo.','Ocupa 16 tiempos.','Cuidado con hombro y cuello: suelta a tiempo.'],goal:'Pretzel con entrada y salida sin tirones.',err:'Forzar el nudo.',q:'salsa pretzel tutorial'},
+{id:'s16',d:'S',lv:'Fase 3 · consolidación, 12 semanas o más',t:'Combinaciones e improvisación',steps:['Combinaciones de 16 tiempos con lo aprendido.','Juega con las pausas del 4 y el 8.','Si te pica, prueba On2.'],goal:'Improvisar una canción sin secuencia fija.',err:'Saturar de figuras sin respirar.',q:'salsa on1 combinaciones intermedio'}
+];
+const GOAL=600; // 10 minutos al día
+const K='baile-progreso-v1';
+let S={done:{},cur:{B:null,S:null},role:'G',bpm:{B:P.B.bpm,S:P.S.bpm},voz:false,pre:true,ramp:false,log:{}};
+try{const s=JSON.parse(localStorage.getItem(K));if(s)S={...S,...s,cur:{...S.cur,...(s.cur||{})},bpm:{...S.bpm,...(s.bpm||{})},log:s.log||{}}}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let dance='B',tdance='B';
+const $=id=>document.getElementById(id);
+const next=d=>L.find(l=>l.d===d&&!S.done[l.id])||L.filter(l=>l.d===d).slice(-1)[0];
+const cur=d=>L.find(l=>l.id===S.cur[d])||next(d);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)};
+
+// Tema claro / oscuro / automático
+const TH=['auto','light','dark'],THN={auto:'◐ Auto',light:'☀ Claro',dark:'☾ Oscuro'};
+function theme(){const t=localStorage.getItem('baile-tema')||'auto';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t;$('theme').textContent=THN[t]}
+$('theme').onclick=()=>{const t=localStorage.getItem('baile-tema')||'auto';localStorage.setItem('baile-tema',TH[(TH.indexOf(t)+1)%3]);theme()};
+
+function feet(){return P[dance][S.role]}
+function beats(){const p=P[dance];$('beats').innerHTML=feet().map((f,i)=>`<div class="beat${p.rest.includes(i)?' rest':''}" id="bt${i}"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');$('hint').textContent=p.hint[S.role]}
+function lesson(){const l=cur(dance);const n=L.filter(x=>x.d===dance);const i=n.indexOf(l)+1;const hechas=n.filter(x=>S.done[x.id]);
+$('lesson').innerHTML=`<span class="tag">${S.cur[dance]?'Lección elegida':'Lección de hoy'} · ${P[dance].name} ${i}/${n.length}</span>
+<h2 style="margin:12px 0 4px">${esc(l.t)}</h2><div class="err">${esc(l.lv)}</div>
+<ol class="steps">${l.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+<div class="goal"><b>Superada cuando:</b> ${esc(l.goal)}</div>
+<p class="err"><b>Error típico:</b> ${esc(l.err)}</p>
+<div class="ctrl"><button id="mark">${S.done[l.id]?'Hecha ✓ (desmarcar)':'Marcar como hecha'}</button>
+${hechas.length?'<button id="rep" class="ghost sm">Repasar una hecha</button>':''}
+<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(l.q)}" target="_blank" rel="noopener">Ver vídeo de la figura</a></div>`;
+$('mark').onclick=()=>{S.done[l.id]=!S.done[l.id];if(S.done[l.id]){S.cur[dance]=null;const nx=next(dance);toast(nx&&!S.done[nx.id]?'¡Bien! Siguiente: '+nx.t:'¡Temario de '+P[dance].name+' completo!')}save();render()};
+if($('rep'))$('rep').onclick=()=>{const c=hechas.filter(x=>x.id!==l.id);const r=(c.length?c:hechas)[Math.floor(Math.random()*(c.length||hechas.length))];S.cur[dance]=r.id;save();render();toast('Repaso: '+r.t)}}
+function temario(){const n=L.filter(x=>x.d===tdance);let lv='',h='';
+n.forEach(l=>{if(l.lv!==lv){if(lv)h+='</div>';lv=l.lv;h+=`<div class="lvl">${esc(lv)}</div><div class="list">`}
+h+=`<div class="item${S.done[l.id]?' done':''}"><input type="checkbox" aria-label="Hecha: ${esc(l.t)}" data-c="${l.id}"${S.done[l.id]?' checked':''}><div><div class="t" tabindex="0" role="button" data-o="${l.id}">${esc(l.t)}</div><small>${esc(l.goal)}</small></div></div>`});
+$('temario').innerHTML=h+'</div>'}
+function streak(){let n=0,o=S.log[day()]>=60?0:1;while(S.log[day(o)]>=60){n++;o++}return n}
+function stats(){const tot=Object.values(S.log).reduce((a,b)=>a+b,0);const wk=[6,5,4,3,2,1,0].map(o=>S.log[day(o)]||0);
+const s=streak();
+$('stats').innerHTML=`<div class="stat"><b>${s} ${s===1?'día':'días'}</b><span>Racha practicando</span></div>
+<div class="stat"><b>${Math.round(tot/60)} min</b><span>Total bailado con el contador</span></div>
+<div class="stat"><b>${wk.filter(x=>x>=60).length} de 7</b><span>Días esta semana</span><div class="week">${wk.map(x=>`<i class="${x>=60?'y':''}" title="${mmss(x)}"></i>`).join('')}</div></div>`}
+function bars(){$('bars').innerHTML=['B','S'].map(d=>{const n=L.filter(x=>x.d===d),k=n.filter(x=>S.done[x.id]).length,p=Math.round(k/n.length*100);
+return `<div><div class="row"><span>${d==='B'?'Bachata':'Salsa en línea'}</span><span>${k} de ${n.length} lecciones</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}
+function clock(){const s=S.log[day()]||0;$('today').textContent=mmss(s);$('todayok').textContent=s>=GOAL?'✓ objetivo de hoy':'de 10 min';$('tbar').style.width=Math.min(100,s/GOAL*100)+'%'}
+function speed(){$('bpm').value=S.bpm[dance];$('bpmv').textContent=S.bpm[dance]+' bpm';$('rampv').textContent=P[dance].top+' bpm';
+$('songs').href='https://www.youtube.com/results?search_query='+encodeURIComponent(P[dance].song+' '+S.bpm[dance]+' bpm para practicar')}
+function seg(){$('dB').setAttribute('aria-pressed',dance==='B');$('dS').setAttribute('aria-pressed',dance==='S');$('rG').setAttribute('aria-pressed',S.role==='G');$('rF').setAttribute('aria-pressed',S.role==='F');$('tB').setAttribute('aria-pressed',tdance==='B');$('tS').setAttribute('aria-pressed',tdance==='S');$('voz').checked=S.voz;$('pre').checked=S.pre;$('ramp').checked=S.ramp;speed()}
+function render(){seg();beats();lesson();temario();bars();stats();clock()}
+
+// Metrónomo con cuenta previa, voz, subida de velocidad, cronómetro y pantalla encendida
+let ac=null,timer=null,beat=0,nt=0,pre=0,bars8=0,secT=null,wl=null;
+const NUM=['uno','dos','tres','cuatro','cinco','seis','siete','ocho'];
+function click(t,kind){const o=ac.createOscillator(),g=ac.createGain();
+const f={acc:1320,beat:880,soft:520,pre:660}[kind],v={acc:.5,beat:.3,soft:.14,pre:.25}[kind];
+o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}
+function say(w){if(!S.voz||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='es-ES';u.rate=Math.min(2,1.2+(S.bpm[dance]-100)/120);speechSynthesis.speak(u)}catch(e){}}
+function tick(){while(nt<ac.currentTime+.1){const d=Math.max(0,(nt-ac.currentTime)*1000);
+ if(pre>0){const n=8-pre;/* 5,6,7,8 */click(nt,'pre');setTimeout(()=>{say(NUM[n]);document.querySelectorAll('.beat.on').forEach(e=>e.classList.remove('on'));$('live').textContent=n+1},d);pre--}
+ else{const b=beat,p=P[dance];click(nt,b===0?'acc':(dance==='S'&&b===4)?'acc':p.rest.includes(b)?'soft':'beat');
+  setTimeout(()=>{document.querySelectorAll('.beat.on').forEach(e=>e.classList.remove('on'));const e=$('bt'+b);if(e)e.classList.add('on');
+   const fast=S.bpm[dance]>165;if(!fast||b===0||b===4)say(dance==='B'&&p.rest.includes(b)?'toque':NUM[b])},d);
+  beat=(beat+1)%8;
+  if(beat===0){bars8++;if(S.ramp&&bars8%4===0&&S.bpm[dance]<P[dance].top){S.bpm[dance]=Math.min(P[dance].top,S.bpm[dance]+4);setTimeout(()=>{speed();toast('Sube a '+S.bpm[dance]+' bpm')},d);save()}}}
+ nt+=60/S.bpm[dance]}}
+async function lock(){try{if('wakeLock' in navigator&&timer)wl=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&timer)lock()});
+function stop(){if(!timer)return;clearInterval(timer);clearInterval(secT);timer=null;$('play').textContent='▶ Empezar';document.querySelectorAll('.beat.on').forEach(e=>e.classList.remove('on'));try{speechSynthesis.cancel()}catch(e){}try{wl&&wl.release()}catch(e){}wl=null;save();stats()}
+function start(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){toast('Este navegador no deja sonar el metrónomo');return}
+beat=0;bars8=0;pre=S.pre?4:0;nt=ac.currentTime+.15;timer=setInterval(tick,25);$('play').textContent='■ Parar';lock();
+secT=setInterval(()=>{if(document.visibilityState!=='visible')return;const k=day(),was=S.log[k]||0;S.log[k]=was+1;if(was+1===GOAL)toast('¡10 minutos! Objetivo de hoy cumplido');if((was+1)%10===0)save();clock()},1000)}
+$('play').onclick=()=>timer?stop():start();
+const setBpm=v=>{S.bpm[dance]=Math.max(70,Math.min(220,Math.round(v/2)*2));speed();save()};
+$('bpm').oninput=e=>setBpm(+e.target.value);
+let taps=[];$('tap').onclick=()=>{const t=performance.now();if(taps.length&&t-taps[taps.length-1]>2000)taps=[];taps.push(t);if(taps.length>6)taps.shift();
+if(taps.length<3){$('tap').textContent='Sigue tocando… ('+taps.length+')';return}
+const iv=[];for(let i=1;i<taps.length;i++)iv.push(taps[i]-taps[i-1]);setBpm(60000/(iv.reduce((a,b)=>a+b)/iv.length));$('tap').textContent='Toca al ritmo · '+S.bpm[dance]};
+$('voz').onchange=e=>{S.voz=e.target.checked;save();if(S.voz&&!('speechSynthesis' in window))toast('Este navegador no tiene voz')};
+$('pre').onchange=e=>{S.pre=e.target.checked;save()};
+$('ramp').onchange=e=>{S.ramp=e.target.checked;save();if(S.ramp)toast('Sube 4 bpm cada 4 frases hasta '+P[dance].top)};
+$('dB').onclick=()=>{stop();dance='B';render()};$('dS').onclick=()=>{stop();dance='S';render()};
+$('rG').onclick=()=>{S.role='G';save();beats();seg()};$('rF').onclick=()=>{S.role='F';save();beats();seg()};
+$('tB').onclick=()=>{tdance='B';seg();temario()};$('tS').onclick=()=>{tdance='S';seg();temario()};
+$('temario').addEventListener('change',e=>{const id=e.target.dataset.c;if(!id)return;S.done[id]=e.target.checked;save();render()});
+const open=id=>{const l=L.find(x=>x.id===id);stop();dance=l.d;S.cur[l.d]=id;save();render();document.querySelector('header').scrollIntoView({behavior:'smooth'})};
+$('temario').addEventListener('click',e=>{const id=e.target.dataset.o;if(id)open(id)});
+$('temario').addEventListener('keydown',e=>{const id=e.target.dataset.o;if(id&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(id)}});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button],a,textarea'))return;
+ if(e.key===' '){e.preventDefault();timer?stop():start()}else if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();setBpm(S.bpm[dance]+2)}else if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();setBpm(S.bpm[dance]-2)}});
+
+// Copia de seguridad
+$('exp').onclick=async()=>{const c='BAILE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+try{await navigator.clipboard.writeText(c);toast('Copiada. Pégala en el otro móvil con «Restaurar copia»')}catch(e){prompt('Copia este texto:',c)}};
+$('imp').onclick=()=>{const c=(prompt('Pega aquí la copia de seguridad:')||'').trim();if(!c)return;
+try{const s=JSON.parse(decodeURIComponent(escape(atob(c.replace(/^BAILE1:/,'')))));if(!s||typeof s.done!=='object')throw 0;stop();S={...S,...s};save();render();toast('Progreso restaurado')}catch(e){toast('Ese texto no es una copia válida')}};
+
+window.addEventListener('pagehide',save);
+theme();render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
