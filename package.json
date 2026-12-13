@@ -1,0 +1,11 @@
+{
+  "name": "app-grasa-abdominal",
+  "private": true,
+  "description": "Pruebas automáticas de las apps (no hace falta para usarlas).",
+  "scripts": {
+    "test": "node --test tests/apps.test.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

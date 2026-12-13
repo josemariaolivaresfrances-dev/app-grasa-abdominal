@@ -76,6 +76,9 @@ svg{display:block;width:100%;height:auto;max-height:52vh}
 .subir button{border:0;border-radius:10px;background:var(--ac);color:#fff;font-weight:700;padding:8px 12px;min-height:40px}
 details.aj{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:14px}
 details.aj summary{font-weight:700;cursor:pointer}
+.copiaTxt{font-size:15px;color:var(--mut);margin:8px 0}
+.copiaBtns{display:flex;gap:8px;flex-wrap:wrap}
+.copiaBtns button{flex:1;min-height:48px;font-size:16px;font-weight:700;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 .fila{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;font-size:14px}
 .fila>span{flex:1 1 100%;color:var(--mut)}
 .fila button{background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:6px 12px;min-height:38px;font-size:14px}
@@ -123,6 +126,12 @@ details.aj summary{font-weight:700;cursor:pointer}
 <button class="libre" id="bLibre">⏱ Asaltos libres (solo campana, a tu aire)</button>
 <div id="lista"></div>
 <details class="aj" id="ajustes"><summary>⚙ Ajustes</summary><div id="ajCont"></div></details>
+<details class="aj" id="copia"><summary>💾 Copia de seguridad</summary>
+  <p class="copiaTxt">Tus sesiones, tu racha y tus ajustes solo están en este móvil. Guarda una copia antes de cambiar de móvil o borrar el navegador.</p>
+  <div class="copiaBtns"><button id="bExport">Guardar copia</button><button id="bImport">Restaurar copia</button></div>
+  <input type="file" id="fImport" accept="application/json,.json" hidden>
+  <p class="copiaTxt" id="copiaMsg" role="status"></p>
+</details>
 </main>
 
 <script>
@@ -415,11 +424,25 @@ $('cams').innerHTML = CAMS.map(([n, a]) => `<button data-a="${a}" class="${a ===
 $('cams').querySelectorAll('button').forEach(b => b.onclick = () => { yaw = +b.dataset.a; $('cams').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
 
 // ================== Guardado (solo en este móvil) ==================
-const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch(e){ return d; } };
+// Limpia datos dañados (copia editada, navegador) para que un dato roto no deje la app en blanco.
+const esObj = v => v != null && typeof v === 'object' && !Array.isArray(v);
+function sanear(k, v){
+  switch (k){
+    case 'bx_hechas': return Array.isArray(v) ? v.filter(h => esObj(h) && typeof h.s === 'string' && typeof h.p === 'string').slice(-400) : null;
+    case 'bx_sem': return [0, 1, 2].includes(v) ? v : null;
+    case 'bx_plan': return v === 'A' || v === 'B' ? v : null;
+    case 'bx_semdesde': return typeof v === 'number' && isFinite(v) ? v : null;
+    case 'bx_ajustes': return esObj(v) ? v : null;
+  }
+  return v;
+}
+const leer = (k, d) => { try { const v = sanear(k, JSON.parse(localStorage.getItem(k))); return v ?? d; } catch(e){ return d; } };
+const CLAVES_BX = ['bx_hechas', 'bx_sem', 'bx_semdesde', 'bx_plan', 'bx_ajustes'];
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
 function semanaDe(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); }
 let hist = leer('bx_hechas', []), sem = leer('bx_sem', 0), plan = leer('bx_plan', 'A'), semDesde = leer('bx_semdesde', 0);
-const aj = Object.assign({ descanso: 60, voz: true, ritmo: 2, azar: true, zurdo: false }, leer('bx_ajustes', {}));
+const AJ0 = { descanso: 60, voz: true, ritmo: 2, azar: true, zurdo: false }, ajG = leer('bx_ajustes', {});
+const aj = Object.assign({}, AJ0, Object.fromEntries(Object.entries(ajG).filter(([k, v]) => k in AJ0 && typeof v === typeof AJ0[k])));
 const semAnterior = (s, n) => { const [y, m, d] = s.split('-').map(Number); return semanaDe(new Date(y, m - 1, d - 7 * n)); };
 function pintaRacha(){
   // semanas seguidas con al menos una sesión (si esta semana aún no hay, cuenta desde la anterior)
@@ -587,6 +610,33 @@ function pintaAjustes(){
   });
 }
 $('bParar').onclick = () => terminar(false);
+
+// ================== Copia de seguridad (archivo .json) ==================
+const hoyTxt = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+$('bExport').onclick = () => {
+  const o = { app: 'sombra-boxeo', v: 1, fecha: new Date().toISOString() };
+  CLAVES_BX.forEach(k => { try { o[k] = JSON.parse(localStorage.getItem(k)); } catch(e){ o[k] = null; } });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' }));
+  a.download = 'sombra-boxeo-copia-' + hoyTxt() + '.json';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $('copiaMsg').textContent = 'Copia guardada en Descargas (' + a.download + ').';
+};
+$('bImport').onclick = () => $('fImport').click();
+$('fImport').onchange = async () => {
+  const f = $('fImport').files[0]; if (!f) return;
+  try {
+    const o = JSON.parse(await f.text());
+    if (!esObj(o) || o.app !== 'sombra-boxeo') throw 0;
+    const limpio = {};
+    CLAVES_BX.forEach(k => { if (o[k] != null){ const v = sanear(k, o[k]); if (v != null) limpio[k] = v; } });
+    if (!Object.keys(limpio).length) throw 0;
+    if (ses) terminar(false);
+    Object.keys(limpio).forEach(k => guardar(k, limpio[k]));
+    location.reload();
+  } catch(e){ $('copiaMsg').textContent = 'Ese archivo no es una copia válida de Sombra de boxeo. No se ha cambiado nada.'; }
+  finally { $('fImport').value = ''; }
+};
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 pintaHechas(); pintaRacha(); pintaAjustes(); pintaLista(); ver(PLAN[plan].tecnica[0][0]); requestAnimationFrame(frame);
