@@ -9,3 +9,6 @@ Funciona sin cuenta y sin internet una vez instalada. Los datos se guardan solo 
 - **iPhone (Safari):** abre la web y pulsa Compartir › «Añadir a pantalla de inicio».
 
 Aviso: la app es orientativa y no sustituye a un médico o dietista.
+
+## Pruebas automáticas
+`tests/apps.test.cjs` abre cada app (gym, En forma, boxeo, baile y panel) en un móvil simulado y comprueba que no hay errores, que aguanta datos rotos, que las copias de seguridad se guardan y restauran, y que lo básico funciona. GitHub las ejecuta solo en cada cambio (pestaña **Actions**). En local: `npm install && npx playwright install chromium && npm test`.
