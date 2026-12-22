@@ -9,4 +9,6 @@ App web gratuita (PWA) para hacer sombra de boxeo con un muñeco 3D que enseña 
 
 Contenido: Sombra A (sencilla) y Sombra B (combo avanzado), en orden calentamiento → técnica → asaltos → vuelta a la calma. Sesión guiada por voz en español con campana y temporizador.
 
+v2.1 (22-12-2026): botones de 44 px como mínimo y letra más grande (mín. 13 px) para usarla sudando.
+
 v2: pausa real en la sesión (para reloj y voz), botón Anterior, cuenta atrás 3-2-1 al final del descanso, pantalla encendida al volver a la app, combos al azar, ajustes (descanso, ritmo, voz, zurdo), racha/sesiones/minutos, aviso para subir de nivel y «Asaltos libres».

@@ -189,3 +189,19 @@ test('gym: al recargar se conservan las medidas', async () => {
   assert.equal(m[0].p, 81.5);
   await ctx.close();
 });
+
+test('boxeo: botones de al menos 44 px y texto de al menos 13 px (se usa sudando y en movimiento)', async () => {
+  const { ctx, page } = await abrir('boxeo/');
+  await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+  const r = await page.evaluate(() => {
+    const ctl = [...document.querySelectorAll('button, a, select, summary, input:not([type=file])')].filter(e => e.offsetParent);
+    const pequeños = ctl.filter(e => { const b = e.getBoundingClientRect(); return b.height < 44 || b.width < 44; })
+      .map(e => (e.textContent || '').trim().slice(0, 20));
+    const letra = [...document.querySelectorAll('body *')].filter(e => e.offsetParent && [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()))
+      .filter(e => parseFloat(getComputedStyle(e).fontSize) < 13).map(e => e.textContent.trim().slice(0, 20));
+    return { pequeños, letra };
+  });
+  assert.deepEqual(r.pequeños, [], 'botones pequeños');
+  assert.deepEqual(r.letra, [], 'texto pequeño');
+  await ctx.close();
+});
