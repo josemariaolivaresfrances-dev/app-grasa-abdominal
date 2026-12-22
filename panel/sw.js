@@ -1,5 +1,5 @@
 // Mi panel: funciona sin internet (solo el panel; los proyectos necesitan conexión).
-const VERSION = 'panel-v3';
+const VERSION = 'panel-v4';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));

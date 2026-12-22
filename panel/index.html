@@ -139,7 +139,9 @@ const DEFAULTS = [
   {name:'Core Fit', sub:'Gym y abdomen', emo:'💪', color:'#5ad1a4', group:'Mis proyectos',
    url:'https://josemariaolivaresfrances-dev.github.io/app-grasa-abdominal/'},
   {name:'Sombra de boxeo', sub:'Ataque y defensa', emo:'🥊', color:'#ff6b5e', group:'Mis proyectos',
-   url:'https://josemariaolivaresfrances-dev.github.io/app-grasa-abdominal/boxeo/'},
+   url:'https://josemariaolivaresfrances-dev.github.io/app-grasa-abdominal/boxeo/', nuevo:1},
+  {name:'Bachata y salsa', sub:'AI Studio', emo:'💃', color:'#ff7a8a', group:'Mis proyectos',
+   url:'https://aistudio.google.com/apps/860ecd64-59bf-49d1-90df-52ece7a8e45c', nuevo:1},
   {name:'Podcast para dormir', sub:'Historias para dormir', emo:'🌙', color:'#c79bff', group:'Mis proyectos', url:''},
   {name:'Claude', sub:'Mis proyectos con Claude', emo:'🤖', color:'#f5f7ff', group:'Herramientas', url:'https://claude.ai/'},
   {name:'AI Studio', sub:'Mis apps de Google', emo:'✨', color:'#6aa8ff', group:'Herramientas', url:'https://aistudio.google.com/apps'},
@@ -154,12 +156,33 @@ let editing = false;
 let current = -1;   // índice que se está editando (-1 = nuevo)
 let pickColor = COLORS[0];
 
+const SEEN_KEY = 'mi-panel-vistos';
 function load(){
+  let v = null, vistos = [];
   try{
     const raw = localStorage.getItem(KEY);
-    if(raw){ const v = JSON.parse(raw); if(Array.isArray(v)) return v; }
+    if(raw){ const p = JSON.parse(raw); if(Array.isArray(p)) v = p; }
+    vistos = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
   }catch(e){}
-  return DEFAULTS.map(x => ({...x}));
+  const nuevos = DEFAULTS.filter(d => d.nuevo).map(d => d.name);
+  if(!v){
+    try{ localStorage.setItem(SEEN_KEY, JSON.stringify(nuevos)); }catch(e){}
+    return DEFAULTS.map(({nuevo, ...x}) => x);
+  }
+  // Botones nuevos que aún no ha recibido este móvil: se añaden una sola vez
+  // (si luego los borras, no vuelven).
+  let cambio = false;
+  DEFAULTS.filter(d => d.nuevo && !vistos.includes(d.name)).forEach(({nuevo, ...d}) => {
+    if(!v.some(i => i.name === d.name || (d.url && i.url === d.url))){
+      const ult = v.map(i => i.group).lastIndexOf(d.group);
+      v.splice(ult >= 0 ? ult + 1 : v.length, 0, {...d});
+    }
+    vistos.push(d.name); cambio = true;
+  });
+  if(cambio){
+    try{ localStorage.setItem(KEY, JSON.stringify(v)); localStorage.setItem(SEEN_KEY, JSON.stringify(vistos)); }catch(e){}
+  }
+  return v;
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(items)); }catch(e){} }
 
@@ -290,7 +313,7 @@ $('importBtn').onclick = () => {
 };
 $('resetBtn').onclick = () => {
   if(!confirm('Se perderán tus cambios y volverán los botones iniciales. ¿Seguro?')) return;
-  items = DEFAULTS.map(x => ({...x})); save(); $('dlgMenu').close(); render();
+  items = DEFAULTS.map(({nuevo, ...x}) => x); save(); $('dlgMenu').close(); render();
 };
 
 const h = new Date().getHours();
